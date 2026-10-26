@@ -247,6 +247,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .material-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#ecf5ff;border:1px solid #b3d8ff;border-radius:3px;font-size:12px;color:var(--primary)}
 .material-tag .tag-remove{cursor:pointer;font-size:14px;color:#a0cfff;line-height:1}
 .material-tag .tag-remove:hover{color:#f56c6c}
+.material-tag .tag-type{font-size:11px;padding:0 4px;border-radius:2px;background:#fff;color:#909399;line-height:16px}
+.material-tag .tag-thumb{width:16px;height:20px;border-radius:2px;background:#dbeafe;display:inline-block}
 .material-empty{color:var(--text-secondary);font-size:13px;padding:4px 0}
 /* 素材选择弹窗 */
 .material-dialog{background:var(--white);border-radius:8px;width:1100px;max-width:95%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(0,0,0,.15)}
@@ -258,6 +260,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .material-card:hover{border-color:var(--primary)}
 .material-card.selected{border-color:var(--primary);background:#ecf5ff}
 .material-card-thumb{width:100%;height:160px;background:#f0f2f5;margin:12px 0 8px;display:flex;align-items:center;justify-content:center;color:#999;font-size:13px;border-radius:4px}
+.material-card-thumb.image{aspect-ratio:4/5;height:auto;min-height:160px;background:#eef4ff;color:#7a9bd1}
 .mat-card-badge{font-size:12px;padding:2px 6px;border-radius:3px;white-space:nowrap}
 .mat-page-btn{padding:4px 10px;border:1px solid #dcdfe6;background:var(--white);border-radius:4px;cursor:pointer;font-size:12px;min-width:28px}
 .mat-page-btn.active{background:var(--primary);color:var(--white);border-color:var(--primary)}
@@ -585,6 +588,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       </div>
 
       <div id="filterModeFields">
+      <div class="form-item" id="materialFormItem">
+        <label><span class="required">*</span>素材形式</label>
+        <div class="form-control"><div class="btn-group" id="materialFormBtns">
+          <button type="button" class="btn-option active" data-form="video">视频</button>
+          <button type="button" class="btn-option" data-form="image">图片</button>
+        </div><div style="color:var(--text-secondary);font-size:12px;margin-top:4px">可多选，至少保留一项；默认视频</div></div>
+      </div>
       <div class="form-item" id="materialTimeItem">
         <label><span class="required">*</span>素材创建时间</label>
         <div class="form-control"><div class="btn-group" id="materialCreateTime">
@@ -897,7 +907,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
     </div>
     <div class="material-dialog-search">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
-        <select class="condition-select" style="width:100px"><option>视频</option></select>
+        <span style="font-size:12px;color:var(--text-secondary)">素材形式</span>
+        <select class="condition-select" id="matDialogForm" style="width:100px"></select>
         <select class="condition-select" style="width:100px"><option>素材名称</option></select>
         <input type="text" class="input-text" id="matSearchInput" placeholder="请输入素材名称" style="width:200px" onkeydown="if(event.key==='Enter')searchMaterials()">
         <button type="button" class="btn btn-default" onclick="searchMaterials()" style="min-width:auto;padding:6px 10px">🔍</button>
@@ -1000,6 +1011,16 @@ function openTaskModal(editData){
   document.getElementById('taskModalOverlay').style.display = 'flex';
   document.getElementById('taskModalTitle').textContent = editData ? '编辑Meta自动化任务' : '新建Meta自动化任务';
   if(editData){document.getElementById('taskName').value=editData.name||'';document.getElementById('taskNameCount').textContent=(editData.name||'').length+' / 50'}
+  const task = editData&&editData.id ? autoTasks.find(t=>t.id===editData.id) : null;
+  const mat = task&&task.material;
+  materialMode = mat&&mat.mode==='specify' ? 'specify' : 'filter';
+  savedMaterialForms = mat&&(mat.forms||[mat.form]) ? (mat.forms||[mat.form]).filter(f=>f==='video'||f==='image') : ['video'];
+  if(!savedMaterialForms.length)savedMaterialForms=['video'];
+  confirmedMaterials = mat&&mat.items ? mat.items.map(id=>mockMaterialData.find(m=>m.id===id)).filter(Boolean) : [];
+  materialSelected={};confirmedMaterials.forEach(m=>materialSelected[m.id]=true);
+  document.querySelectorAll('#materialModeBtns .btn-option').forEach(b=>b.classList.toggle('active',b.dataset.mode===materialMode));
+  setMaterialFormUI();
+  renderSelectedTags();
   checkMaterialFilterVisible();checkMaterialConditionRequired();toggleMaterialModeUI();
 }
 function closeTaskModal(){document.getElementById('taskModalOverlay').style.display='none';resetTaskForm()}
@@ -1016,6 +1037,7 @@ function resetTaskForm(){
   document.getElementById('dramaSearchResult').innerHTML='<div class="drama-placeholder">请输入搜索条件进行搜索</div>';
   closeMaterialPreview();
   confirmedMaterials=[];materialSelected={};
+  savedMaterialForms=['video'];setMaterialFormUI();
   if(materialMode==='specify'){document.querySelectorAll('#materialModeBtns .btn-option').forEach(b=>b.classList.remove('active'));document.querySelector('#materialModeBtns .btn-option[data-mode="filter"]').classList.add('active');materialMode='filter';toggleMaterialModeUI();}
 }
 
@@ -1100,6 +1122,7 @@ function clearAllTargeting(){
 // ========== 定向包侧边栏 ==========
 let currentTargetingDramaKey=null,editingTpId=null,batchSelectedIds=[];
 let materialMode='filter',confirmedMaterials=[],materialSelected={},materialFiltered=[],matPage=0;
+let savedMaterialForms=['video'],dialogForm='video';
 function openTargetingDrawer(btn){
   if(btn&&btn.dataset&&btn.dataset.key){
     currentTargetingDramaKey=btn.dataset.key;
@@ -1534,6 +1557,7 @@ function toggleMaterialModeUI(){
   document.querySelector('.mode-hint-filter').style.display=isFilter?'':'none';
   document.querySelector('.mode-hint-specify').style.display=isFilter?'none':'';
   if(!isFilter)renderSelectedTags();
+  setMaterialFormUI();
   checkMaterialConditionRequired();
 }
 function resetModeData(){
@@ -1543,7 +1567,7 @@ function renderSelectedTags(){
   const container=document.getElementById('selectedMaterialTags');
   document.getElementById('btnClearMaterials').style.display=confirmedMaterials.length?'':'none';
   if(confirmedMaterials.length===0){container.innerHTML='<div class="material-empty">暂未选择素材，请点击下方按钮添加</div>';return}
-  container.innerHTML=confirmedMaterials.map(m=>`<span class="material-tag">${m.name}<span class="tag-remove" onclick="removeConfirmedMaterial('${m.id}')">&times;</span></span>`).join('');
+  container.innerHTML=confirmedMaterials.map(m=>{const isImage=m.type==='图片';return `<span class="material-tag">${isImage?'<span class="tag-thumb"></span>':''}<span class="tag-type">${isImage?'图片':'视频'}</span>${m.name}<span class="tag-remove" onclick="removeConfirmedMaterial('${m.id}')">&times;</span></span>`}).join('');
 }
 function clearConfirmedMaterials(){
   if(confirmedMaterials.length===0)return;
@@ -1568,6 +1592,7 @@ function searchMaterials(){
   const start=document.getElementById('matStartDate').value,end=document.getElementById('matEndDate').value,folder=document.getElementById('matFolder').value;
   const wMin=document.getElementById('matWMin').value,wMax=document.getElementById('matWMax').value;
   materialFiltered=mockMaterialData.filter(m=>{
+    if(m.type!==(dialogForm==='image'?'图片':'视频'))return false;
     if(name&&!m.name.toLowerCase().includes(name)&&!m.id.toLowerCase().includes(name))return false;
     if(lang&&m.lang!==lang)return false;
     if(user&&m.user!==user)return false;
@@ -1584,13 +1609,39 @@ function searchMaterials(){
   if(document.getElementById('matShuffle').checked)materialFiltered=materialFiltered.slice().sort(()=>Math.random()-.5);
   matPage=0;renderMaterialCards();updateMatFooter();
 }
+function setMaterialFormUI(){
+  document.querySelectorAll('#materialFormBtns .btn-option').forEach(b=>b.classList.toggle('active',savedMaterialForms.includes(b.dataset.form)));
+}
+document.getElementById('matDialogForm').addEventListener('change',function(){
+  dialogForm=this.value;
+  searchMaterials();
+});
+document.querySelectorAll('#materialFormBtns .btn-option').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    const form=this.dataset.form;
+    const active=savedMaterialForms.includes(form);
+    if(active){
+      if(savedMaterialForms.length===1)return;
+      savedMaterialForms=savedMaterialForms.filter(f=>f!==form);
+    }else{
+      savedMaterialForms=savedMaterialForms.concat(form);
+    }
+    setMaterialFormUI();
+  });
+});
 function openMaterialDialog(){
   document.getElementById('materialDialogOverlay').style.display='flex';
-  materialSelected={};materialFiltered=mockMaterialData.slice();
+  const sel=document.getElementById('matDialogForm');
+  sel.innerHTML='<option value="video">视频</option><option value="image">图片</option>';
+  sel.value='video';
+  dialogForm='video';
+  materialSelected={};materialFiltered=mockMaterialData.filter(m=>m.type==='视频');
   confirmedMaterials.forEach(m=>materialSelected[m.id]=true);
   matPage=0;renderMaterialCards();updateMatFooter();
 }
-function closeMaterialDialog(){document.getElementById('materialDialogOverlay').style.display='none'}
+function closeMaterialDialog(){
+  document.getElementById('materialDialogOverlay').style.display='none';
+}
 function toggleMaterialSelect(id){
   if(materialSelected[id]){delete materialSelected[id]}
   else{
@@ -1619,7 +1670,12 @@ function renderMaterialCards(){
   else{
     grid.innerHTML=pageItems.map(m=>{
       const sel=materialSelected[m.id]?' selected':'',ck=materialSelected[m.id]?' checked':'';
-      return `<div class="material-card${sel}" onclick="toggleMaterialSelect('${m.id}')"><input type="checkbox" style="position:absolute;top:8px;left:8px"${ck} onclick="event.stopPropagation();toggleMaterialSelect('${m.id}')"><span class="mat-card-badge" style="position:absolute;top:8px;right:8px;background:#fff2cc;color:#e69820">无消耗</span><div class="material-card-thumb">素材</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#333;margin-bottom:4px"><span>${m.w} * ${m.h}</span><span style="background:#555;color:#fff;padding:2px 5px;border-radius:3px">${m.size}</span></div><div style="display:flex;justify-content:flex-end;font-size:12px;color:#333;margin-bottom:4px"><span>${m.duration}</span></div><div style="font-size:12px;color:#666;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:8px" title="${m.name}">${m.name}</div><div style="font-size:13px;color:#9944cc;background:#f8f0ff;padding:3px 4px;border-radius:3px;margin-bottom:6px">${m.vnName||''}</div><div style="display:flex;justify-content:space-between;font-size:12px"><span class="mat-card-badge" style="background:#fff2cc;color:#e69820">${m.source}</span><span class="mat-card-badge" style="background:#e6ffe6;color:#289c28">${m.time}</span></div></div>`;
+      const isImage=m.type==='图片';
+      const typeBadge=`<span class="mat-card-badge" style="position:absolute;top:8px;left:34px;background:${isImage?'#e8f4ff':'#f0f2f5'};color:${isImage?'#1a73e8':'#606266'}">${isImage?'图片':'视频'}</span>`;
+      const noCost=isImage?'':'<span class="mat-card-badge" style="position:absolute;top:8px;right:8px;background:#fff2cc;color:#e69820">无消耗</span>';
+      const duration=isImage?'':`<div style="display:flex;justify-content:flex-end;font-size:12px;color:#333;margin-bottom:4px"><span>${m.duration}</span></div>`;
+      const thumb=isImage?'<div class="material-card-thumb image">图片素材</div>':'<div class="material-card-thumb">素材</div>';
+      return `<div class="material-card${sel}" data-type="${isImage?'image':'video'}" data-id="${m.id}" onclick="toggleMaterialSelect('${m.id}')"><input type="checkbox" style="position:absolute;top:8px;left:8px"${ck} onclick="event.stopPropagation();toggleMaterialSelect('${m.id}')">${typeBadge}${noCost}${thumb}<div style="display:flex;justify-content:space-between;font-size:12px;color:#333;margin-bottom:4px"><span>${m.w} * ${m.h}</span><span style="background:#555;color:#fff;padding:2px 5px;border-radius:3px">${m.size}</span></div>${duration}<div style="font-size:12px;color:#666;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:8px" title="${m.name}">${m.name}</div><div style="font-size:13px;color:#9944cc;background:#f8f0ff;padding:3px 4px;border-radius:3px;margin-bottom:6px">${m.vnName||''}</div><div style="display:flex;justify-content:space-between;font-size:12px"><span class="mat-card-badge" style="background:#fff2cc;color:#e69820">${m.source}</span><span class="mat-card-badge" style="background:#e6ffe6;color:#289c28">${m.time}</span></div></div>`;
     }).join('');
   }
   const pag=document.getElementById('matPagination');
@@ -1671,7 +1727,10 @@ const mockMaterialData=[
   {id:'mat_009',type:'视频',name:'素材_009.mp4',vnName:'Tam Thể',w:1080,h:1920,size:'347MB',duration:'00:18:59',source:'繁星',time:'2026-05-13 10:42:55',user:'运营A',tags:['爆款','新素材'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'三体',lang:'中文',cost:5600,doroi:5.2,d0AdRoi:4.5,d0Iaa:2100,compliance:98,oldCompliance:96,created:'2026-05-13',businessType:'付费',media:'Meta'},
   {id:'mat_010',type:'视频',name:'素材_010.mp4',vnName:'Tam Thể',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'繁星',time:'2026-05-06 10:42:55',user:'运营B',tags:['新素材'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'Three-Body',lang:'英文',cost:4200,doroi:4.8,d0AdRoi:4.0,d0Iaa:1650,compliance:93,oldCompliance:90,created:'2026-05-06',businessType:'免费',media:'TikTok'},
   {id:'mat_011',type:'视频',name:'素材_011.mp4',vnName:'Khánh Dư Niên',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'檀檀灰',time:'2026-05-12 16:31:47',user:'运营C',tags:['爆款'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'庆余年',lang:'中文',cost:1500,doroi:2.9,d0AdRoi:2.2,d0Iaa:580,compliance:82,oldCompliance:76,created:'2026-05-12',businessType:'免费',media:'Meta'},
-  {id:'mat_012',type:'视频',name:'素材_012.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1100,doroi:2.1,d0AdRoi:1.7,d0Iaa:390,compliance:76,oldCompliance:69,created:'2026-05-10',businessType:'付费',media:'TikTok'}
+  {id:'mat_012',type:'视频',name:'素材_012.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1100,doroi:2.1,d0AdRoi:1.7,d0Iaa:390,compliance:76,oldCompliance:69,created:'2026-05-10',businessType:'付费',media:'TikTok'},
+  {id:'mat_013',type:'图片',name:'546_YUANHUA_EC_TW_N890_261026_MF_AISC_封面.jpg',vnName:'Hoa Phồn Hoa',w:1440,h:1800,size:'6.2MB',duration:'',source:'椿芽',time:'2026-10-26 10:20:00',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'免费',media:'Meta'},
+  {id:'mat_014',type:'图片',name:'547_YUANHUA_EC_TW_N890_261026_FF_MYAISC_横版.png',vnName:'Hoa Phồn Hoa',w:1080,h:1350,size:'4.8MB',duration:'',source:'椿芽',time:'2026-10-26 10:21:00',user:'运营B',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Blooming',lang:'英文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'付费',media:'Meta'},
+  {id:'mat_015',type:'图片',name:'548_LIHE_EC_ID_LM021_261026_MF_NU_封面.jpg',vnName:'Cuồng Phong',w:1440,h:1800,size:'5.6MB',duration:'',source:'繁星',time:'2026-10-26 10:22:00',user:'运营C',tags:['爆款'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'泰文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'免费',media:'Meta'}
 ];
 initMaterialFilters();
 let previewVisible=false,previewTimer=null;
@@ -1707,7 +1766,7 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
     timeRanges:Array.from(document.querySelectorAll('#timeRangeContainer .time-range-group')).map(r=>({start:r.querySelectorAll('.time-input')[0].value,end:r.querySelectorAll('.time-input')[1].value})),
     executeFrequency,dramas,endConditions:[{metric:'series_count',operator:'>=',value:ev1},{metric:'account_count',operator:'>=',value:ev2}],campaignLimit:cl?+cl:0,
     account:{package:accountPkg,accountCount:+accountCount},
-    material:materialMode==='specify'?{mode:'specify',items:confirmedMaterials.map(m=>m.id),singleRoundRepeat:document.getElementById('singleRoundRepeat').value||1,totalRepeatCount:document.getElementById('totalRepeatCount').value||1,adCount:document.getElementById('adCount').value||30}:{mode:'filter',createTime:document.querySelector('#materialCreateTime .btn-option.active').dataset.day,
+    material:materialMode==='specify'?{mode:'specify',forms:[...new Set(confirmedMaterials.map(m=>m.type==='图片'?'image':'video'))],items:confirmedMaterials.map(m=>m.id),singleRoundRepeat:document.getElementById('singleRoundRepeat').value||1,totalRepeatCount:document.getElementById('totalRepeatCount').value||1,adCount:document.getElementById('adCount').value||30}:{mode:'filter',forms:savedMaterialForms.slice(),createTime:document.querySelector('#materialCreateTime .btn-option.active').dataset.day,
       filterType:document.querySelector('#materialFilterType .btn-option.active').dataset.type,
       businessType:document.querySelector('#businessTypeBtns .btn-option.active').dataset.type,
       media:document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type,
@@ -1728,8 +1787,8 @@ function renderPagination(pid,total,pageSize,onChange){const tp=Math.ceil(total/
 const mockUsers=['橘柚','青兰','穗禾','蓝木','云笛','森柠','乐初','小邝','小蚂蚁','坠零'],mockTimes=['东八','西五','西五西五'],mockLangs=['英语','韩语','繁体','西班牙','土耳其','日语','葡语'],mockDramas=['繁花','狂飙','漫长的季节','三体','庆余年','琅琊榜','知否','甄嬛传'],mockOptimizations=['转化价值最大化','广告花费回报目标','销量'];
 
 // 自动化任务
-const autoTasks=Array.from({length:20},(_,i)=>{const user=mockUsers[i%10],time=mockTimes[i%3],lang=mockLangs[i%7],strategies=['最高数量','单次成效费用目标','竞价上限','广告花费回报目标'];return{id:1571+i,name:`${user}-${time}-${lang}`,status:Math.random()>.9?'停用':'启用',bidStrategy:strategies[Math.floor(Math.random()*4)],dailyBudget:`$${Math.floor(Math.random()*500+50)}`,interval:Math.floor(Math.random()*30+5),optimization:mockOptimizations[Math.floor(Math.random()*3)],target:'付费',channelNo:`CH${String(100+i).padStart(3,'0')}`,lastComplete:`2026-06-${String(24-Math.floor(Math.random()*7)).padStart(2,'0')} ${String(Math.floor(Math.random()*24)).padStart(2,'0')}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}:00`,creator:user,updater:mockUsers[Math.floor(Math.random()*10)],created:`2026-06-${String(24-Math.floor(Math.random()*14)).padStart(2,'0')}`,updated:`2026-06-${String(24-Math.floor(Math.random()*14)).padStart(2,'0')}`}});
-function renderAutoTasks(p=1){renderTable('autoTaskTableBody',filteredTasks,['id',{key:'name',render:r=>`<span class="col-name" style="cursor:pointer" onclick="openTaskModal({name:'${r.name}'})">${r.name}</span>`},{key:'status',render:r=>`<span class="col-status ${r.status==='启用'?'running':'stopped'}">${r.status}</span>`},'bidStrategy','dailyBudget','interval','optimization','target','channelNo','lastComplete','creator','updater','created','updated'],10,[{label:'编辑',onclick:r=>`openTaskModal({name:'${r.name}'})`},{label:'复制'},{label:'日志'}]);renderPagination('autoTaskPagination',filteredTasks.length,10,p=>renderAutoTasks(p))}
+const autoTasks=Array.from({length:20},(_,i)=>{const user=mockUsers[i%10],time=mockTimes[i%3],lang=mockLangs[i%7],strategies=['最高数量','单次成效费用目标','竞价上限','广告花费回报目标'];return{id:1571+i,name:`${user}-${time}-${lang}`,status:Math.random()>.9?'停用':'启用',bidStrategy:strategies[Math.floor(Math.random()*4)],dailyBudget:`$${Math.floor(Math.random()*500+50)}`,interval:Math.floor(Math.random()*30+5),optimization:mockOptimizations[Math.floor(Math.random()*3)],target:'付费',channelNo:`CH${String(100+i).padStart(3,'0')}`,lastComplete:`2026-06-${String(24-Math.floor(Math.random()*7)).padStart(2,'0')} ${String(Math.floor(Math.random()*24)).padStart(2,'0')}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}:00`,creator:user,updater:mockUsers[Math.floor(Math.random()*10)],created:`2026-06-${String(24-Math.floor(Math.random()*14)).padStart(2,'0')}`,updated:`2026-06-${String(24-Math.floor(Math.random()*14)).padStart(2,'0')}`,material:i===0?{mode:'specify',forms:['image'],items:['mat_013','mat_014']}:(i===1?{mode:'specify',forms:['video'],items:['mat_002','mat_003']}:(i===2?{mode:'specify',forms:['video','image'],items:['mat_001','mat_013']}:null))}});
+function renderAutoTasks(p=1){renderTable('autoTaskTableBody',filteredTasks,['id',{key:'name',render:r=>`<span class="col-name" style="cursor:pointer" onclick="openTaskModal({name:'${r.name}',id:${r.id}})">${r.name}</span>`},{key:'status',render:r=>`<span class="col-status ${r.status==='启用'?'running':'stopped'}">${r.status}</span>`},'bidStrategy','dailyBudget','interval','optimization','target','channelNo','lastComplete','creator','updater','created','updated'],10,[{label:'编辑',onclick:r=>`openTaskModal({name:'${r.name}',id:${r.id}})`},{label:'复制'},{label:'日志'}]);renderPagination('autoTaskPagination',filteredTasks.length,10,p=>renderAutoTasks(p))}
 
 // ==================== 任务效率概览卡 ====================
 let filteredTasks=autoTasks;
