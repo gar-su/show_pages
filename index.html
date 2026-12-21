@@ -275,9 +275,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .ap-party-row .condition-select{flex:1;min-width:0}
 .ap-party-del{color:var(--text-secondary);cursor:pointer;font-size:16px;line-height:1;flex-shrink:0}
 .ap-party-del:hover{color:var(--danger)}
-/* 任务表单-账户包属性回显 */
-.ap-attr-panel{display:flex;flex-direction:column;gap:4px;background:#f5f7fa;border:1px solid var(--border);border-radius:4px;padding:8px 12px;font-size:12px;line-height:20px;color:var(--text);max-width:760px}
-.ap-attr-panel .ap-attr-label{display:inline-block;min-width:64px;color:var(--text-secondary)}
 .ap-scope-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .ap-scope-title{font-size:13px;color:var(--text);font-weight:500}
 .ap-scope-filters{display:flex;align-items:center;gap:6px}
@@ -625,7 +622,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 
       <div class="form-item">
         <label><span class="required">*</span>投放账户</label>
-        <div class="form-control"><div class="input-group"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select><a href="#" class="add-time-btn" style="text-decoration:none;line-height:32px" onclick="openAccountPackageDrawer();return false">+新增账户包</a></div><div class="ap-attr-panel" id="accountPackageAttrs" style="display:none"></div></div>
+        <div class="form-control"><div class="input-group"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select><a href="#" class="add-time-btn" style="text-decoration:none;line-height:32px" onclick="openAccountPackageDrawer();return false">+新增账户包</a></div></div>
       </div>
 
       <div class="form-item">
@@ -1401,20 +1398,19 @@ function resetTaskForm(){
   document.getElementById('taskCtaLandingAutoHint').style.display='';
   hideTaskDeliveryErrors();
   updateAccountCountHint();
-  renderAccountPackageAttrs();
   syncTaskDeliveryFields();
 }
 
 // ==================== 账户包 ====================
 const mockAccountPackages = [
-  {id:355,object:'NetShort',name:'账户包A-北美投放',bizType:'免费',channel:'通用默认渠道',channelNo:'CH001',strategy:'W2A',template:'回传模板_001',pixel:'像素_A001',beneficiary:[['Shenyang Wenyu Technology Co., Ltd.','TW-台湾'],['netshort','AU-澳大利亚']],sponsor:[['netshort','EU-欧盟']],accounts:['999948985558804','999927288829472','999832261935300','998612658582875'],created:'2026-05-12',updated:'2026-06-20'},
-  {id:356,object:'NetShort',name:'账户包B-东南亚投放',bizType:'付费',channel:'通用默认渠道',channelNo:'CH002',strategy:'H5',template:'回传模板_002',pixel:'像素_B002',beneficiary:[['netshort','SG-新加坡'],['netshort','TH-泰国']],sponsor:[['Shenyang Wenyu Technology Co., Ltd.','MY-马来西亚']],accounts:['998338662054244','998285326106037','997512479903737'],created:'2026-05-15',updated:'2026-06-18'},
-  {id:357,object:'NetToon',name:'账户包C-欧洲投放',bizType:'免费',channel:'TikTok渠道',channelNo:'CH003',strategy:'H5',template:'回传模板_003',pixel:'像素_C003',beneficiary:[['Shenyang Wenyu Technology Co., Ltd.','EU-欧盟']],sponsor:[['netshort','EU-欧盟']],accounts:['997371009081920','997246898942846'],created:'2026-05-20',updated:'2026-06-22'},
-  {id:358,object:'NetShort',name:'账户包D-日韩投放',bizType:'付费',channel:'Meta渠道',channelNo:'CH004',strategy:'直投',template:'回传模板_004',pixel:'像素_D004',beneficiary:[['netshort','TW-台湾']],sponsor:[['Shenyang Wenyu Technology Co., Ltd.','TW-台湾']],accounts:['997100762992434','996184899424613','995957119857890'],created:'2026-06-01',updated:'2026-06-21'},
-  {id:359,object:'HopReel',name:'账户包E-全球投放',bizType:'免费',channel:'通用默认渠道',channelNo:'CH005',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',beneficiary:[['Shenyang Wenyu Technology Co., Ltd.','EU-欧盟'],['netshort','BR-巴西']],sponsor:[['netshort','AU-澳大利亚']],accounts:['995511652893546','995374655843914','994312602786428'],created:'2026-06-05',updated:'2026-06-23'},
-  {id:360,object:'NetShort',name:'复制 - ja_JP_JP',bizType:'免费',channel:'通用默认渠道',channelNo:'CH006',strategy:'H5',template:'回传模板_JP',pixel:'像素_JP006',beneficiary:[['netshort','TW-台湾']],sponsor:[['netshort','TW-台湾']],accounts:['999948985558804'],created:'2026-06-10',updated:'2026-06-23'},
-  {id:361,object:'NetShort',name:'账户包F-测试专用',bizType:'收费',channel:'测试渠道',channelNo:'CH007',strategy:'直投',template:'回传模板_TEST',pixel:'像素_TEST',beneficiary:[['Shenyang Wenyu Technology Co., Ltd.','SG-新加坡']],sponsor:[['Shenyang Wenyu Technology Co., Ltd.','SG-新加坡']],accounts:['998612658582875','999832261935300'],created:'2026-06-12',updated:'2026-06-24'},
-  {id:362,object:'FavorDrama',name:'账户包G-南美投放',bizType:'付费',channel:'Meta渠道',channelNo:'CH008',strategy:'直投',template:'回传模板_007',pixel:'像素_G007',beneficiary:[['netshort','BR-巴西']],sponsor:[['Shenyang Wenyu Technology Co., Ltd.','BR-巴西']],accounts:['997512479903737','997246898942846','994312602786428'],created:'2026-06-15',updated:'2026-06-24'},
+  {id:355,object:'NetShort',name:'账户包A-北美投放-NetShort-4账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH001',strategy:'W2A',template:'回传模板_001',pixel:'像素_A001',accounts:['999948985558804','999927288829472','999832261935300','998612658582875'],created:'2026-05-12',updated:'2026-06-20'},
+  {id:356,object:'NetShort',name:'账户包B-东南亚投放-NetShort-3账户',bizType:'付费',channel:'通用默认渠道',channelNo:'CH002',strategy:'H5',template:'回传模板_002',pixel:'像素_B002',accounts:['998338662054244','998285326106037','997512479903737'],created:'2026-05-15',updated:'2026-06-18'},
+  {id:357,object:'NetToon',name:'账户包C-欧洲投放-NetToon-2账户',bizType:'免费',channel:'TikTok渠道',channelNo:'CH003',strategy:'H5',template:'回传模板_003',pixel:'像素_C003',accounts:['997371009081920','997246898942846'],created:'2026-05-20',updated:'2026-06-22'},
+  {id:358,object:'NetShort',name:'账户包D-日韩投放-NetShort-3账户',bizType:'付费',channel:'Meta渠道',channelNo:'CH004',strategy:'直投',template:'回传模板_004',pixel:'像素_D004',accounts:['997100762992434','996184899424613','995957119857890'],created:'2026-06-01',updated:'2026-06-21'},
+  {id:359,object:'HopReel',name:'账户包E-全球投放-HopReel-3账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH005',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',accounts:['995511652893546','995374655843914','994312602786428'],created:'2026-06-05',updated:'2026-06-23'},
+  {id:360,object:'NetShort',name:'复制-ja_JP_JP-NetShort-1账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH006',strategy:'H5',template:'回传模板_JP',pixel:'像素_JP006',accounts:['999948985558804'],created:'2026-06-10',updated:'2026-06-23'},
+  {id:361,object:'NetShort',name:'账户包F-测试专用-NetShort-2账户',bizType:'收费',channel:'测试渠道',channelNo:'CH007',strategy:'直投',template:'回传模板_TEST',pixel:'像素_TEST',accounts:['998612658582875','999832261935300'],created:'2026-06-12',updated:'2026-06-24'},
+  {id:362,object:'FavorDrama',name:'账户包G-南美投放-FavorDrama-3账户',bizType:'付费',channel:'Meta渠道',channelNo:'CH008',strategy:'直投',template:'回传模板_007',pixel:'像素_G007',accounts:['997512479903737','997246898942846','994312602786428'],created:'2026-06-15',updated:'2026-06-24'},
 ];
 const mockTargetingPackages = [
   {id:'tp1',name:'兴趣标签定向',gender:'不限',ageGroups:['18-24','25-34'],locations:'美国, 加拿大, 英国'},
@@ -1427,26 +1423,14 @@ let dramaStatusMap = new Map();
 let dramaScheduleMap = new Map();
 (function(){
   const sel=document.getElementById('accountPackage');
-  mockAccountPackages.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name+'（'+p.object+' · '+p.accounts.length+' 个账户）';sel.appendChild(o)});
+  mockAccountPackages.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name;sel.appendChild(o)});
   sel.addEventListener('change',function(){
     const pkg=mockAccountPackages.find(p=>p.name===this.value);
     setActiveBtn('#taskDeliveryObject',document.querySelector('#taskDeliveryObject .btn-option[data-object="'+(pkg?pkg.object:'NetShort')+'"]'));
     updateAccountCountHint();
-    renderAccountPackageAttrs();
     syncTaskDeliveryFields();
   });
 })();
-function renderAccountPackageAttrs(){
-  const box=document.getElementById('accountPackageAttrs');
-  const pkg=mockAccountPackages.find(p=>p.name===document.getElementById('accountPackage').value);
-  if(!pkg){box.style.display='none';box.innerHTML='';return}
-  const fmtParties=list=>(list&&list.length)?list.map(([c,r])=>c+'（'+r+'）').join('、'):'—';
-  box.style.display='flex';
-  box.innerHTML=`<div><span class="ap-attr-label">投放对象</span>${pkg.object}</div>`+
-    `<div><span class="ap-attr-label">收益方</span>${fmtParties(pkg.beneficiary)}</div>`+
-    `<div><span class="ap-attr-label">赞助方</span>${fmtParties(pkg.sponsor)}</div>`+
-    `<div><span class="ap-attr-label">账户范围</span>${pkg.accounts.length} 个账户：${pkg.accounts.join('、')}</div>`;
-}
 function updateAccountCountHint(){
   const n=getPackageAccounts().length;
   document.getElementById('accountCountHint').textContent=n>0?('包内共 '+n+' 个账户，默认每轮参与 5 个（可改，清空=全部）'):'请先选择账户包';
