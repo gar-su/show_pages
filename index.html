@@ -104,6 +104,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .btn-option.active{background:var(--primary);border-color:var(--primary);color:var(--white)}
 .btn-option:hover:not(.active){border-color:var(--primary);color:var(--primary)}
 .btn-option:disabled{opacity:.5;cursor:not-allowed}
+.btn-option:disabled:hover{border-color:#dcdfe6;color:#606266}
 
 /* 表单底部 */
 .form-footer{display:flex;justify-content:flex-end;gap:12px;margin-top:32px}
@@ -136,6 +137,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 
 /* 提示 */
 .tip-text{font-size:12px;color:var(--text-secondary);line-height:32px;margin-left:8px}
+.tip-icon{position:relative;display:inline-block;width:16px;height:16px;line-height:16px;border-radius:50%;background:var(--text-secondary);color:#fff;font-size:12px;text-align:center;cursor:help;margin-left:6px;vertical-align:middle;font-style:normal}
+.tip-icon .tip-box{display:none;position:absolute;top:22px;left:-10px;width:300px;padding:8px 10px;background:#303133;color:#fff;border-radius:4px;font-size:12px;line-height:1.7;text-align:left;font-weight:400;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tip-icon .tip-box::before{content:'';position:absolute;top:-6px;left:14px;border:6px solid transparent;border-bottom-color:#303133}
+.tip-icon:hover .tip-box{display:block}
 .char-count{font-size:12px;color:var(--text-secondary);margin-top:4px;text-align:right}
 .error-tip{display:none;font-size:12px;color:#ff4d4f;margin-top:4px}
 .error-tip.show{display:block}
@@ -264,6 +269,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .selected-account-tag{background:var(--white);border:1px solid var(--border);border-radius:3px;padding:2px 8px;font-size:12px;display:flex;align-items:center;gap:6px}
 .selected-account-tag .remove{cursor:pointer;color:var(--text-secondary);font-size:14px}
 .selected-account-tag .remove:hover{color:var(--danger)}
+/* 账户包-收益方/赞助方、账户范围头部 */
+.ap-party-title{font-size:13px;color:var(--text);font-weight:500}
+.ap-party-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ap-party-row .condition-select{flex:1;min-width:0}
+.ap-party-del{color:var(--text-secondary);cursor:pointer;font-size:16px;line-height:1;flex-shrink:0}
+.ap-party-del:hover{color:var(--danger)}
+.ap-scope-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ap-scope-title{font-size:13px;color:var(--text);font-weight:500}
+.ap-scope-filters{display:flex;align-items:center;gap:6px}
 
 /* 素材标签 */
 .material-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#ecf5ff;border:1px solid #b3d8ff;border-radius:3px;font-size:12px;color:var(--primary)}
@@ -370,7 +384,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       <button class="btn btn-primary btn-sm" onclick="openAccountPackageDrawer()">+ 新增账户包</button>
     </div>
     <div class="table-wrap"><table>
-      <thead><tr><th><input type="checkbox"></th><th>ID</th><th>账户包名称</th><th>业务类型</th><th>渠道名称</th><th>渠道号</th><th>投放策略</th><th>回传模板</th><th>像素名称</th><th>创建时间</th><th>更新时间</th><th>操作</th></tr></thead>
+      <thead><tr><th><input type="checkbox"></th><th>ID</th><th>账户包名称</th><th>投放对象</th><th>创建时间</th><th>更新时间</th><th>操作</th></tr></thead>
       <tbody id="accountPackageTableBody"></tbody>
     </table></div>
     <div class="pagination" id="accountPackagePagination"></div>
@@ -502,7 +516,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
   <div class="modal-content">
     <div class="modal-close" onclick="closeTaskModal()">&times;</div>
     <div class="modal-title" id="taskModalTitle">新建Meta自动化任务</div>
-    <form id="autoTaskForm">
+    <form id="autoTaskForm" novalidate>
 
       <div class="form-group-title">基本信息</div>
 
@@ -511,6 +525,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         <div class="form-control">
           <input type="text" class="input-text" id="taskName" maxlength="50" placeholder="请输入任务名称">
           <div class="char-count" id="taskNameCount">0 / 50</div>
+        </div>
+      </div>
+      <div class="form-item">
+        <label>广告系列名称后缀</label>
+        <div class="form-control">
+          <input type="text" class="input-text" id="campaignNameSuffix" maxlength="10" placeholder="请输入广告系列名称后缀">
+          <div class="char-count" id="campaignNameSuffixCount">0 / 10</div>
         </div>
       </div>
       <div class="form-item">
@@ -527,6 +548,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
             <input type="time" class="time-input" value="00:00:00" step="1">
             <span>~</span>
             <input type="time" class="time-input" value="23:59:59" step="1">
+            <span style="cursor:pointer;color:#909399" onclick="this.parentElement.remove()">&times;</span>
           </div>
           <div class="add-time-btn" id="addTimeRange">+ 添加时间范围</div>
         </div>
@@ -557,8 +579,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
           <div id="dramaSearchResult"><div class="drama-placeholder">请输入搜索条件进行搜索</div></div>
           <div class="selected-dramas-area" id="selectedDramasArea" style="display:none">
             <div class="selected-dramas-title" style="display:flex;align-items:center;margin-bottom:12px">
-              <span>已选短剧</span>
+              <span>已选短剧配置</span>
               <a href="#" class="add-time-btn" onclick="openTargetingDrawer();return false" style="margin-left:12px;font-size:13px">一键分配定向包</a>
+              <a href="#" class="add-time-btn" onclick="openBatchScheduleModal();return false" style="margin-left:8px;font-size:13px">一键配置排期</a>
               <a href="#" class="add-time-btn" onclick="clearAllTargeting();return false" style="margin-left:8px;font-size:13px;color:#ff4d4f">清空定向包</a>
               <a href="#" class="add-time-btn" onclick="clearAllDramas();return false" style="margin-left:8px;font-size:13px;color:#ff4d4f">清空短剧</a>
             </div>
@@ -591,8 +614,219 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       </div>
 
       <div class="form-item">
-        <label style="width:180px">每轮账户数<i class="tip-icon">?<span class="tip-box">风控开关：本轮最多允许几个账户参与建系列，控制单轮起量规模，避免素材量大时一批账户同时瞬间起量。它不决定素材分给谁——素材去向由素材自身预算（单轮投放次数 × 累计投放次数）分散决定。清空=使用账户包全部账户。</span></i></label>
+        <label style="width:180px"><span class="required">*</span>每轮账户数<i class="tip-icon">?<span class="tip-box">风控开关：本轮最多允许几个账户参与建系列，控制单轮起量规模，避免素材量大时一批账户同时瞬间起量。它不决定素材分给谁——素材去向由素材自身预算（单轮投放次数 × 累计投放次数）分散决定。清空=使用账户包全部账户。</span></i></label>
         <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="accountCount" min="1" step="1" value="5" placeholder="默认5" style="width:110px"><span class="tip-text" id="accountCountHint">请先选择账户包</span></div></div>
+      </div>
+
+      <div class="form-group-title">投放配置</div>
+
+      <div class="form-item">
+        <label><span class="required">*</span>投放账户</label>
+        <div class="form-control"><div class="input-group"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select><a href="#" class="add-time-btn" style="text-decoration:none;line-height:32px" onclick="openAccountPackageDrawer();return false">+新增账户包</a></div></div>
+      </div>
+
+      <div class="form-item">
+        <label><span class="required">*</span>投放对象</label>
+        <div class="form-control"><div class="btn-group" id="taskDeliveryObject">
+          <button type="button" class="btn-option active" data-object="NetShort">NetShort</button>
+          <button type="button" class="btn-option" data-object="NetToon">NetToon</button>
+          <button type="button" class="btn-option" data-object="HopReel">HopReel</button>
+          <button type="button" class="btn-option" data-object="FavorDrama">FavorDrama</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>广告目标</label>
+        <div class="form-control"><div class="btn-group" id="taskAdObjective">
+          <button type="button" class="btn-option active" data-value="app_promotion">应用推广</button>
+          <button type="button" class="btn-option" data-value="product_sales">销量</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>投放策略</label>
+        <div class="form-control"><div class="btn-group" id="taskStrategy">
+          <button type="button" class="btn-option active" data-strategy="直投">直投</button>
+          <button type="button" class="btn-option" data-strategy="W2A">W2A</button>
+          <button type="button" class="btn-option" data-strategy="H5">H5</button>
+        </div></div>
+      </div>
+      <div class="form-item" id="taskH5LinkItem" style="display:none">
+        <label><span class="required">*</span>选择H5</label>
+        <div class="form-control">
+          <select class="condition-select" id="taskH5Link" style="min-width:320px"><option value="">请选择H5</option></select>
+          <div class="error-tip" id="taskH5LinkError">请选择H5</div>
+        </div>
+      </div>
+      <div class="form-item" id="taskAppInstallStatusItem" style="display:none">
+        <label>应用安装状态</label>
+        <div class="form-control"><div class="btn-group" id="taskAppInstallStatus">
+          <button type="button" class="btn-option" data-value="unlimit">不限</button>
+          <button type="button" class="btn-option active" data-value="not_installed">未安装</button>
+        </div></div>
+      </div>
+      <div class="form-item" id="taskAppStoreItem" style="display:none">
+        <label>移动应用商店</label>
+        <div class="form-control"><div class="btn-group" id="taskAppStore">
+          <button type="button" class="btn-option active" data-store="google_play">Google Play</button>
+          <button type="button" class="btn-option" data-store="app_store">App Store</button>
+        </div></div>
+      </div>
+      <div class="form-item" id="taskAppItem" style="display:none">
+        <label><span class="required">*</span>应用</label>
+        <div class="form-control">
+          <select class="condition-select" id="taskApp" style="min-width:320px"><option value="">请选择</option><option value="NetShort-DP">NetShort-DP（1304527227859486）</option></select>
+          <div class="error-tip" id="taskAppError">请选择应用</div>
+        </div>
+      </div>
+      <div class="form-item" id="taskAppLinkItem" style="display:none">
+        <label><span class="required">*</span>应用链接</label>
+        <div class="form-control">
+          <textarea class="input-text" id="taskAppLink" rows="2" readonly style="width:420px;background:#f5f7fa;color:#909399;resize:none">http://play.google.com/store/apps/details?id=com.netshort.abroad</textarea>
+        </div>
+      </div>
+      <div class="form-item" id="taskMmpItem" style="display:none">
+        <label><span class="required">*</span>所属MMP</label>
+        <div class="form-control"><div class="btn-group" id="taskMmp">
+          <button type="button" class="btn-option active" data-mmp="AF">AF</button>
+          <button type="button" class="btn-option" data-mmp="Adjust">Adjust</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>业务类型</label>
+        <div class="form-control"><div class="btn-group" id="taskBizType">
+          <button type="button" class="btn-option active" data-type="收费">收费</button>
+          <button type="button" class="btn-option" data-type="免费">免费</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>渠道号</label>
+        <div class="form-control">
+          <select class="condition-select" id="taskChannelNo" style="min-width:320px"><option value="">请选择渠道号</option></select>
+          <div class="error-tip" id="taskChannelNoError">请选择渠道号</div>
+        </div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>回传模板</label>
+        <div class="form-control">
+          <select class="condition-select" id="taskCallbackTemplate" style="min-width:320px"><option value="">请选择回传模板</option></select>
+          <div class="error-tip" id="taskCallbackTemplateError">请选择回传模板</div>
+        </div>
+      </div>
+      <div class="form-item" id="taskPixelIdItem" style="display:none">
+        <label><span class="required">*</span>像素ID</label>
+        <div class="form-control">
+          <select class="condition-select" id="taskPixelId" style="min-width:320px"><option value="">请选择像素ID</option></select>
+          <div class="error-tip" id="taskPixelIdError">请选择像素ID</div>
+        </div>
+      </div>
+      <div class="form-item" id="taskCtaLandingItem" style="display:none">
+        <label><span class="required">*</span>行动号召落地页文案</label>
+        <div class="form-control">
+          <div class="btn-group" id="taskCtaLandingType">
+            <button type="button" class="btn-option active" data-value="auto">自动</button>
+            <button type="button" class="btn-option" data-value="custom">自定义</button>
+          </div>
+          <div class="tip-text" id="taskCtaLandingAutoHint">系统根据短剧投放语言自动匹配，固定模板为【查看更多剧集】</div>
+          <input type="text" class="input-text" id="taskCtaLandingCustom" placeholder="请输入落地页文案" style="display:none">
+          <div class="error-tip" id="taskCtaLandingError">请输入落地页文案</div>
+        </div>
+      </div>
+      <div class="form-item" style="display:none">
+        <label><span class="required">*</span>购买类型</label>
+        <div class="form-control"><div class="btn-group" id="taskPurchaseType">
+          <button type="button" class="btn-option active" data-value="auction">竞拍</button>
+        </div></div>
+      </div>
+      <div class="form-item" style="display:none">
+        <label><span class="required">*</span>预算策略</label>
+        <div class="form-control"><div class="btn-group" id="taskBudgetStrategy">
+          <button type="button" class="btn-option active" data-value="campaign">广告系列预算</button>
+        </div></div>
+      </div>
+      <div class="form-item" style="display:none">
+        <label>预算类型</label>
+        <div class="form-control"><div class="btn-group" id="taskBudgetType">
+          <button type="button" class="btn-option active" data-value="daily">单日预算</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>单日预算额度</label>
+        <div class="form-control"><div class="input-group"><span>$</span><input type="text" class="input-text" id="taskDailyBudget" placeholder="请输入预算额度" style="width:180px"><span>USD</span></div></div>
+      </div>
+      <div class="form-item">
+        <label>广告系列竞价策略</label>
+        <div class="form-control"><div class="btn-group" id="taskBidStrategy">
+          <button type="button" class="btn-option active" data-value="max_count">最高数量</button>
+          <button type="button" class="btn-option" data-value="cost_per_result">单次成效费用目标</button>
+          <button type="button" class="btn-option" data-value="bid_cap">竞价上限</button>
+          <button type="button" class="btn-option" data-value="roas_goal">广告花费回报目标</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>成效目标</label>
+        <div class="form-control"><div class="btn-group" id="taskConversionGoal">
+          <button type="button" class="btn-option" data-value="maximize_volume">转化量最大化</button>
+          <button type="button" class="btn-option" data-value="maximize_value">转化价值最大化</button>
+          <button type="button" class="btn-option active" data-value="maximize_app_events">应用事件数量最大化</button>
+          <button type="button" class="btn-option" data-value="maximize_app_installs">应用安装量最大化</button>
+        </div></div>
+      </div>
+      <div class="form-item" id="taskConversionEventItem">
+        <label><span class="required">*</span>转化事件</label>
+        <div class="form-control"><select class="condition-select" id="taskConversionEvent" style="min-width:320px"></select></div>
+      </div>
+      <div class="form-item" id="taskAttributionModelItem">
+        <label><span class="required">*</span>归因模型</label>
+        <div class="form-control"><div class="btn-group" id="taskAttributionModel">
+          <button type="button" class="btn-option active" data-value="standard">标准</button>
+          <button type="button" class="btn-option" data-value="incremental">增量</button>
+          <button type="button" class="btn-option" data-value="custom">自定义</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>归因设置</label>
+        <div class="form-control"><select class="condition-select" id="taskAttributionSetting" style="min-width:320px">
+          <option value="click_7d" selected>点击后7天内</option>
+          <option value="click_1d">点击后1天内</option>
+        </select></div>
+      </div>
+      <div class="form-item" id="taskBidCostItem" style="display:none">
+        <label><span class="required">*</span>单次成效费用目标</label>
+        <div class="form-control">
+          <input type="text" class="input-text" id="taskBidCost" placeholder="请输入" style="width:420px">
+          <div class="error-tip" id="taskBidCostError">请输入</div>
+        </div>
+      </div>
+      <div class="form-item" id="taskBidAmountItem" style="display:none">
+        <label><span class="required">*</span><span id="taskBidAmountLabel">出价金额</span></label>
+        <div class="form-control">
+          <div class="input-group"><span id="taskBidAmountPrefix">$</span><input type="text" class="input-text" id="taskBidAmount" placeholder="请输入" style="width:180px"><span id="taskBidAmountSuffix">USD</span></div>
+          <div class="error-tip" id="taskBidAmountError">请输入</div>
+        </div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>计费方式</label>
+        <div class="form-control"><div class="btn-group" id="taskBillingType">
+          <button type="button" class="btn-option active" data-value="cpm">CPM</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>多广告主广告</label>
+        <div class="form-control"><div class="btn-group" id="taskMultiAdvertiser">
+          <button type="button" class="btn-option active" data-value="on">开启</button>
+          <button type="button" class="btn-option" data-value="off">关闭</button>
+        </div></div>
+      </div>
+      <div class="form-item">
+        <label><span class="required">*</span>行动号召</label>
+        <div class="form-control"><select class="condition-select" id="taskCta" style="min-width:320px">
+          <option value="continue_watch" selected>继续观看</option>
+        </select></div>
+      </div>
+      <div class="form-item">
+        <label>使用进阶赋能型素材</label>
+        <div class="form-control"><select class="condition-select" id="taskAdvantageMaterial" style="min-width:320px">
+          <option value="image_template" selected>图片模板(图片)</option>
+        </select></div>
       </div>
 
       <div class="form-group-title">素材配置</div>
@@ -622,11 +856,38 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         <div class="form-control"><div class="btn-group" id="materialCreateTime">
           <button type="button" class="btn-option active" data-day="unlimit">不限</button>
           <button type="button" class="btn-option" data-day="1">1天</button>
+          <button type="button" class="btn-option" data-day="2">2天</button>
           <button type="button" class="btn-option" data-day="3">3天</button>
           <button type="button" class="btn-option" data-day="7">7天</button>
           <button type="button" class="btn-option" data-day="15">15天</button>
           <button type="button" class="btn-option" data-day="30">30天</button>
         </div></div>
+      </div>
+      <div class="form-item">
+        <label>素材文件夹筛选</label>
+        <div class="form-control">
+          <div class="input-group" style="align-items:center">
+            <div class="btn-group" id="folderFilterMode">
+              <button type="button" class="btn-option active" data-mode="include">选择</button>
+              <button type="button" class="btn-option" data-mode="exclude">排除</button>
+            </div>
+            <select class="condition-select" id="folderFilterSelect" style="min-width:360px"><option value="">文件夹加载中</option></select>
+            <span class="tip-text">仅执行</span>
+          </div>
+          <span class="tip-text" style="display:block;line-height:18px">所选文件夹内的素材</span>
+          <span class="tip-text" style="display:block;line-height:18px">可多选任意层级；不可勾选的上级只用于展开。选中即包含其全部子文件夹，子文件夹随之勾选且不可单独取消；不选不限制，与其他筛选条件同时生效</span>
+        </div>
+      </div>
+      <div class="form-item">
+        <label>筛选标签</label>
+        <div class="form-control"><a href="#" class="add-time-btn" style="align-self:flex-start;text-decoration:none" onclick="alert('标签选择（占位）');return false">+ 选择标签</a></div>
+      </div>
+      <div class="form-item">
+        <label>排除标签</label>
+        <div class="form-control">
+          <a href="#" class="add-time-btn" style="align-self:flex-start;text-decoration:none" onclick="alert('标签选择（占位）');return false">+ 选择标签</a>
+          <span class="tip-text" style="display:block;line-height:18px">同一标签同时出现在筛选和排除时，以排除为准</span>
+        </div>
       </div>
       <div class="form-item">
         <label><span class="required">*</span>素材数据筛选</label>
@@ -639,8 +900,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         <label>业务类型</label>
         <div class="form-control"><div class="btn-group" id="businessTypeBtns">
           <button type="button" class="btn-option active" data-type="unlimit">不限</button>
+          <button type="button" class="btn-option" data-type="paid">收费</button>
           <button type="button" class="btn-option" data-type="free">免费</button>
-          <button type="button" class="btn-option" data-type="paid">付费</button>
         </div></div>
       </div>
       <div class="form-item" id="mediaFilterItem" style="display:none">
@@ -662,9 +923,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       <div class="form-item" id="statRangeItem">
         <label>素材投放时间</label>
         <div class="form-control"><div class="btn-group" id="statRangeBtns">
-          <button type="button" class="btn-option active" data-day="unlimit">累计</button>
           <button type="button" class="btn-option" data-day="1">1天</button>
-          <button type="button" class="btn-option" data-day="3">3天</button>
+          <button type="button" class="btn-option active" data-day="3">3天</button>
           <button type="button" class="btn-option" data-day="7">7天</button>
           <button type="button" class="btn-option" data-day="15">15天</button>
           <button type="button" class="btn-option" data-day="30">30天</button>
@@ -696,30 +956,45 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         <div class="error-tip" id="materialConditionRequired">选择自定义时，至少需要输入一个条件</div></div>
       </div>
       <div class="form-item" id="sortMetricItem" style="display:none">
-        <label>按指标排序</label>
+        <label><span class="required">*</span>按指标排序</label>
         <div class="form-control"><div class="btn-group" id="sortMetricBtns">
-          <button type="button" class="btn-option active" data-metric="compliance">综合达标率</button>
-          <button type="button" class="btn-option" data-metric="cost">消耗</button>
+          <button type="button" class="btn-option active" data-metric="cost">消耗</button>
           <button type="button" class="btn-option" data-metric="doroi">D0ROI</button>
+          <button type="button" class="btn-option" data-metric="compliance">综合达标率</button>
+          <button type="button" class="btn-option" data-metric="old_compliance">老达标率</button>
           <button type="button" class="btn-option" data-metric="d0_ad_roi">D0广告ROI</button>
           <button type="button" class="btn-option" data-metric="d0_iaa">D0 IAA</button>
-          <button type="button" class="btn-option" data-metric="old_compliance">老达标率</button>
+          <button type="button" class="btn-option" data-metric="d0_pay_users">D0充值用户数</button>
         </div></div>
       </div>
       </div>
       <!-- /filterModeFields -->
 
       <div class="form-item">
-        <label><span class="required">*</span>素材单轮投放次数</label>
-        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="singleRoundRepeat" min="1" max="3" value="1" placeholder="请输入"><span class="tip-text">单轮最多进入几个系列（跨账户合计），范围 1~3</span></div></div>
+        <label><span class="required">*</span>素材单轮投放次数<i class="tip-icon">?<span class="tip-box">单轮最多进入几个系列（跨账户合计）。选「上限」跟随系统上限，选「自定义」填写具体次数。</span></i></label>
+        <div class="form-control"><div class="input-group" style="align-items:center">
+          <div class="btn-group" id="singleRoundMode">
+            <button type="button" class="btn-option" data-mode="limit">上限</button>
+            <button type="button" class="btn-option active" data-mode="custom">自定义</button>
+          </div>
+          <div class="input-group" id="singleRoundCustomWrap"><input type="number" class="input-text" id="singleRoundRepeat" min="1" max="10" value="1" placeholder="请输入" style="width:110px"></div>
+          <span class="tip-text">当前上限 10</span>
+        </div></div>
       </div>
       <div class="form-item">
-        <label><span class="required">*</span>素材累计投放次数</label>
-        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="totalRepeatCount" min="1" max="10" value="1" placeholder="请输入"><span class="tip-text">累计投满即退出（跨轮跨账户），范围 1~10</span></div></div>
+        <label><span class="required">*</span>素材累计投放次数<i class="tip-icon">?<span class="tip-box">累计投满即退出（跨轮跨账户）。选「上限」跟随系统上限，选「自定义」填写具体次数。</span></i></label>
+        <div class="form-control"><div class="input-group" style="align-items:center">
+          <div class="btn-group" id="totalRoundMode">
+            <button type="button" class="btn-option" data-mode="limit">上限</button>
+            <button type="button" class="btn-option active" data-mode="custom">自定义</button>
+          </div>
+          <div class="input-group" id="totalRoundCustomWrap"><input type="number" class="input-text" id="totalRepeatCount" min="1" max="50" value="1" placeholder="请输入" style="width:110px"></div>
+          <span class="tip-text">当前上限 50</span>
+        </div></div>
       </div>
       <div class="form-item">
         <label>广告数</label>
-        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="adCount" min="1" value="6" placeholder="默认6"><span class="tip-text">每个广告组的广告数（广告组:广告 = 1:N），默认6</span></div></div>
+        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="adCount" min="1" placeholder="5"><span class="tip-text">不填写默认30</span></div></div>
       </div>
 
       <div id="topupFieldsWrapper">
@@ -762,16 +1037,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       </div>
       <!-- /specifyModeFields -->
 
-      <div class="form-group-title">投放账户</div>
-
-      <div class="form-item">
-        <label><span class="required">*</span>投放账户</label>
-        <div class="form-control"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select></div>
-      </div>
       <div class="material-preview-section" id="materialPreviewSection">
         <div class="material-preview-header"><span>素材预览</span><span style="cursor:pointer" onclick="closeMaterialPreview()">&times;</span></div>
         <div id="materialPreviewContent"><div class="material-preview-empty">点击「预览素材」查看匹配结果</div></div>
       </div>
+
+      <div style="color:#909399;font-size:12px;margin-top:8px">黑名单实时生效：拉黑中的短剧和剧本不可勾选，已选中的执行时自动跳过</div>
 
       <div class="form-footer">
         <button type="button" class="btn-cancel" onclick="closeTaskModal()">取消</button>
@@ -798,76 +1069,84 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         </div>
       </div>
       <div class="form-item">
-        <label><span class="required">*</span>业务类型</label>
-        <div class="form-control"><div class="btn-group" id="apBizType">
-          <button type="button" class="btn-option active" data-type="免费">免费</button>
-          <button type="button" class="btn-option" data-type="付费">付费</button>
+        <label><span class="required">*</span>投放对象</label>
+        <div class="form-control"><div class="btn-group" id="apDeliveryObject">
+          <button type="button" class="btn-option active" data-object="NetShort">NetShort</button>
+          <button type="button" class="btn-option" data-object="NetToon">NetToon</button>
+          <button type="button" class="btn-option" data-object="HopReel">HopReel</button>
+          <button type="button" class="btn-option" data-object="FavorDrama">FavorDrama</button>
         </div></div>
       </div>
       <div class="form-item">
-        <label><span class="required">*</span>推广渠道</label>
-        <div class="form-control"><input type="text" class="input-text" id="apChannel" placeholder="请输入推广渠道"></div>
-      </div>
-      <div class="form-item">
-        <label><span class="required">*</span>投放策略</label>
-        <div class="form-control"><div class="btn-group" id="apStrategy">
-          <button type="button" class="btn-option active" data-strategy="直投">直投</button>
-          <button type="button" class="btn-option" data-strategy="W2A">W2A</button>
-          <button type="button" class="btn-option" data-strategy="H5">H5</button>
-        </div></div>
-      </div>
-      <div class="form-item" id="apH5LinkItem" style="display:none">
-        <label><span class="required">*</span>选择H5</label>
-        <div class="form-control"><select class="condition-select" id="apH5Link" style="min-width:320px"><option value="">请选择H5</option></select></div>
-      </div>
-      <div class="form-item">
-        <label><span class="required">*</span>回传模板</label>
-        <div class="form-control"><select class="condition-select" id="apCallbackTemplate" style="min-width:320px"><option value="">请选择回传模板</option></select></div>
-      </div>
-      <div class="form-item">
-        <label><span class="required">*</span>渠道号</label>
-        <div class="form-control"><input type="text" class="input-text" id="apChannelNo" placeholder="请输入渠道号"></div>
-      </div>
-      <div class="form-item ap-app-field" style="display:flex">
-        <label><span class="required">*</span>选择应用</label>
-        <div class="form-control"><select class="condition-select" id="apSelectApp" style="min-width:200px">
-          <option value="netshort">Netshort</option>
-        </select></div>
-      </div>
-      <div class="form-item ap-app-field" style="display:flex">
-        <label>延迟深度链接</label>
-        <div class="form-control"><div class="btn-group" id="apDelayedDeepLink">
-          <button type="button" class="btn-option active" data-value="0">关闭</button>
-          <button type="button" class="btn-option" data-value="1">开启</button>
-        </div></div>
-      </div>
-      <div class="form-item ap-w2a-field" style="display:none">
-        <label><span class="required">*</span>行动号召<br><span style="font-size:12px;color:var(--text-secondary)">(落地页文案)</span></label>
+        <label><span class="required">*</span>收益方/赞助方</label>
         <div class="form-control">
-          <input type="text" class="input-text" id="apCta" maxlength="26" placeholder="请输入行动号召">
-          <div class="char-count" id="apCtaCount">0 / 26</div>
+          <div class="ap-party-title">收益方</div>
+          <div id="apBeneficiaryList"></div>
+          <a href="#" class="add-time-btn" style="align-self:flex-start;text-decoration:none" onclick="addApParty('beneficiary');return false">+ 添加收益方</a>
+          <div class="ap-party-title" style="margin-top:8px">赞助方</div>
+          <div id="apSponsorList"></div>
+          <a href="#" class="add-time-btn" style="align-self:flex-start;text-decoration:none" onclick="addApParty('sponsor');return false">+ 添加赞助方</a>
         </div>
       </div>
-      <div class="form-item ap-w2a-field" style="display:none">
-        <label><span class="required">*</span>像素ID</label>
-        <div class="form-control"><input type="text" class="input-text" id="apPixelId" placeholder="输入"></div>
-      </div>
-      <div class="drawer-section-title">账户范围 <span style="font-weight:400;color:var(--text-secondary);font-size:13px">(3465)</span></div>
-      <div style="margin-bottom:12px"><input type="text" class="input-text" id="apAccountSearch" placeholder="搜索账户名" style="width:100%" oninput="filterAccountList()"></div>
-      <div class="account-select-table-wrap">
-        <table class="account-select-table">
-          <thead><tr><th>账户ID</th><th>账户名称</th><th>操作</th></tr></thead>
-          <tbody id="apAccountTableBody"></tbody>
-        </table>
-      </div>
-      <div class="pagination" id="apAccountPagination" style="padding:8px 0"></div>
-      <div class="selected-accounts-area" id="apSelectedAccounts">
-        已选账户 (<b>0</b>)
+      <div class="form-item">
+        <label><span class="required">*</span>账户范围</label>
+        <div class="form-control">
+          <div class="ap-scope-header">
+            <span class="ap-scope-title">全部账户 (<span id="apAllAccountCount">0</span>)</span>
+            <div class="ap-scope-filters">
+              <select class="condition-select" id="apSearchField" style="min-width:96px" onchange="filterAccountList()"><option value="name">账户名</option><option value="id">账户ID</option></select>
+              <input type="text" class="input-text" id="apAccountSearch" placeholder="搜索账户名" style="width:130px" oninput="filterAccountList()">
+              <button type="button" class="btn btn-default btn-sm" onclick="batchConfigureAudience()">批量</button>
+            </div>
+          </div>
+          <div class="account-select-table-wrap">
+            <table class="account-select-table">
+              <thead><tr><th style="width:32px"><input type="checkbox" id="apAccountCheckAll" onchange="toggleAllApAccounts(this.checked)"></th><th>账户ID</th><th>账户名称</th><th>操作</th></tr></thead>
+              <tbody id="apAccountTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="apAccountPagination" style="padding:8px 0"></div>
+          <div class="selected-accounts-area" id="apSelectedAccounts" style="display:none">
+            已选账户 (<b>0</b>)
+          </div>
+        </div>
       </div>
     </div>
     <div class="drawer-footer">
       <button type="button" class="btn-cancel" onclick="closeAccountPackageDrawer()">取消</button>
       <button type="button" class="btn-submit" onclick="submitAccountPackage()">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 配置受众弹窗 ============ -->
+<div class="modal-overlay" id="apAudienceModal" style="display:none">
+  <div class="modal" style="width:420px;background:#fff;border-radius:8px;padding:24px;position:relative">
+    <div class="modal-close" onclick="closeApAudienceModal()">&times;</div>
+    <div class="modal-title">配置受众</div>
+    <div id="apAudienceModalBody" style="font-size:13px;color:var(--text-secondary);line-height:22px"></div>
+  </div>
+</div>
+
+<!-- ============ 一键配置排期弹窗 ============ -->
+<div class="modal-overlay" id="batchScheduleModal" style="display:none">
+  <div class="modal" style="width:480px;background:#fff;border-radius:8px;padding:24px;position:relative">
+    <div class="modal-close" onclick="closeBatchScheduleModal()">&times;</div>
+    <div class="modal-title">一键配置排期</div>
+    <div class="form-item">
+      <label>作用域</label>
+      <div class="form-control"><div class="btn-group" id="batchScheduleScope">
+        <button type="button" class="btn-option active" data-scope="all">全部短剧 (0)</button>
+        <button type="button" class="btn-option" data-scope="empty">仅未配置排期的短剧 (0)</button>
+      </div></div>
+    </div>
+    <div class="form-item">
+      <label><span class="required">*</span>排期（东八区）</label>
+      <div class="form-control"><input type="datetime-local" class="condition-select" id="batchScheduleTime"></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px">
+      <button type="button" class="btn-cancel" onclick="closeBatchScheduleModal()">取消</button>
+      <button type="button" class="btn-submit" onclick="applyBatchSchedule()">确定</button>
     </div>
   </div>
 </div>
@@ -1089,6 +1368,10 @@ function resetTaskForm(){
   document.getElementById('autoTaskForm').reset();
   currentEditingTaskId=null;
   document.getElementById('taskNameCount').textContent='0 / 50';
+  document.getElementById('campaignNameSuffixCount').textContent='0 / 10';
+  document.querySelectorAll('#singleRoundMode .btn-option, #totalRoundMode .btn-option').forEach(b=>b.classList.toggle('active',b.dataset.mode==='custom'));
+  document.getElementById('singleRoundCustomWrap').style.display='flex';
+  document.getElementById('totalRoundCustomWrap').style.display='flex';
   dramaTargetingMap.clear();
   dramaStatusMap.clear();
   dramaScheduleMap.clear();
@@ -1100,18 +1383,33 @@ function resetTaskForm(){
   if(materialMode==='specify'){document.querySelectorAll('#materialModeBtns .btn-option').forEach(b=>b.classList.remove('active'));document.querySelector('#materialModeBtns .btn-option[data-mode="filter"]').classList.add('active');materialMode='filter';toggleMaterialModeUI();}
   document.querySelectorAll('#materialTopupModeBtns .btn-option').forEach(b=>b.classList.add('active'));
   syncTopupAvailability();
+  setActiveBtn('#taskDeliveryObject',document.querySelector('#taskDeliveryObject .btn-option[data-object="NetShort"]'));
+  setActiveBtn('#taskAdObjective',document.querySelector('#taskAdObjective .btn-option[data-value="app_promotion"]'));
+  setActiveBtn('#taskStrategy',document.querySelector('#taskStrategy .btn-option[data-strategy="直投"]'));
+  setActiveBtn('#taskMmp',document.querySelector('#taskMmp .btn-option[data-mmp="AF"]'));
+  setActiveBtn('#taskBizType',document.querySelector('#taskBizType .btn-option[data-type="收费"]'));
+  setActiveBtn('#taskCtaLandingType',document.querySelector('#taskCtaLandingType .btn-option[data-value="auto"]'));
+  setActiveBtn('#taskAppInstallStatus',document.querySelector('#taskAppInstallStatus .btn-option[data-value="not_installed"]'));
+  setActiveBtn('#taskAppStore',document.querySelector('#taskAppStore .btn-option[data-store="google_play"]'));
+  setActiveBtn('#taskBidStrategy',document.querySelector('#taskBidStrategy .btn-option[data-value="max_count"]'));
+  setActiveBtn('#taskConversionGoal',document.querySelector('#taskConversionGoal .btn-option[data-value="maximize_app_events"]'));
+  setActiveBtn('#taskAttributionModel',document.querySelector('#taskAttributionModel .btn-option[data-value="standard"]'));
+  document.getElementById('taskCtaLandingCustom').style.display='none';
+  document.getElementById('taskCtaLandingAutoHint').style.display='';
+  hideTaskDeliveryErrors();
+  syncTaskDeliveryFields();
 }
 
 // ==================== 账户包 ====================
 const mockAccountPackages = [
-  {id:355,name:'账户包A-北美投放',bizType:'免费',channel:'通用默认渠道',channelNo:'CH001',strategy:'W2A',template:'回传模板_001',pixel:'像素_A001',accounts:['999948985558804','999927288829472','999832261935300','998612658582875'],created:'2026-05-12',updated:'2026-06-20'},
-  {id:356,name:'账户包B-东南亚投放',bizType:'付费',channel:'通用默认渠道',channelNo:'CH002',strategy:'H5',template:'回传模板_002',pixel:'像素_B002',accounts:['998338662054244','998285326106037','997512479903737'],created:'2026-05-15',updated:'2026-06-18'},
-  {id:357,name:'账户包C-欧洲投放',bizType:'免费',channel:'TikTok渠道',channelNo:'CH003',strategy:'H5',template:'回传模板_003',pixel:'像素_C003',accounts:['997371009081920','997246898942846'],created:'2026-05-20',updated:'2026-06-22'},
-  {id:358,name:'账户包D-日韩投放',bizType:'付费',channel:'Meta渠道',channelNo:'CH004',strategy:'直投',template:'回传模板_004',pixel:'像素_D004',accounts:['997100762992434','996184899424613','995957119857890'],created:'2026-06-01',updated:'2026-06-21'},
-  {id:359,name:'账户包E-全球投放',bizType:'免费',channel:'通用默认渠道',channelNo:'CH005',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',accounts:['995511652893546','995374655843914','994312602786428'],created:'2026-06-05',updated:'2026-06-23'},
-  {id:360,name:'复制 - ja_JP_JP',bizType:'免费',channel:'通用默认渠道',channelNo:'CH006',strategy:'H5',template:'回传模板_JP',pixel:'像素_JP006',accounts:['999948985558804'],created:'2026-06-10',updated:'2026-06-23'},
-  {id:361,name:'账户包F-测试专用',bizType:'收费',channel:'测试渠道',channelNo:'CH007',strategy:'直投',template:'回传模板_TEST',pixel:'像素_TEST',accounts:['998612658582875','999832261935300'],created:'2026-06-12',updated:'2026-06-24'},
-  {id:362,name:'账户包G-南美投放',bizType:'付费',channel:'Meta渠道',channelNo:'CH008',strategy:'直投',template:'回传模板_007',pixel:'像素_G007',accounts:['997512479903737','997246898942846','994312602786428'],created:'2026-06-15',updated:'2026-06-24'},
+  {id:355,object:'NetShort',name:'账户包A-北美投放',bizType:'免费',channel:'通用默认渠道',channelNo:'CH001',strategy:'W2A',template:'回传模板_001',pixel:'像素_A001',accounts:['999948985558804','999927288829472','999832261935300','998612658582875'],created:'2026-05-12',updated:'2026-06-20'},
+  {id:356,object:'NetShort',name:'账户包B-东南亚投放',bizType:'付费',channel:'通用默认渠道',channelNo:'CH002',strategy:'H5',template:'回传模板_002',pixel:'像素_B002',accounts:['998338662054244','998285326106037','997512479903737'],created:'2026-05-15',updated:'2026-06-18'},
+  {id:357,object:'NetToon',name:'账户包C-欧洲投放',bizType:'免费',channel:'TikTok渠道',channelNo:'CH003',strategy:'H5',template:'回传模板_003',pixel:'像素_C003',accounts:['997371009081920','997246898942846'],created:'2026-05-20',updated:'2026-06-22'},
+  {id:358,object:'NetShort',name:'账户包D-日韩投放',bizType:'付费',channel:'Meta渠道',channelNo:'CH004',strategy:'直投',template:'回传模板_004',pixel:'像素_D004',accounts:['997100762992434','996184899424613','995957119857890'],created:'2026-06-01',updated:'2026-06-21'},
+  {id:359,object:'HopReel',name:'账户包E-全球投放',bizType:'免费',channel:'通用默认渠道',channelNo:'CH005',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',accounts:['995511652893546','995374655843914','994312602786428'],created:'2026-06-05',updated:'2026-06-23'},
+  {id:360,object:'NetShort',name:'复制 - ja_JP_JP',bizType:'免费',channel:'通用默认渠道',channelNo:'CH006',strategy:'H5',template:'回传模板_JP',pixel:'像素_JP006',accounts:['999948985558804'],created:'2026-06-10',updated:'2026-06-23'},
+  {id:361,object:'NetShort',name:'账户包F-测试专用',bizType:'收费',channel:'测试渠道',channelNo:'CH007',strategy:'直投',template:'回传模板_TEST',pixel:'像素_TEST',accounts:['998612658582875','999832261935300'],created:'2026-06-12',updated:'2026-06-24'},
+  {id:362,object:'FavorDrama',name:'账户包G-南美投放',bizType:'付费',channel:'Meta渠道',channelNo:'CH008',strategy:'直投',template:'回传模板_007',pixel:'像素_G007',accounts:['997512479903737','997246898942846','994312602786428'],created:'2026-06-15',updated:'2026-06-24'},
 ];
 const mockTargetingPackages = [
   {id:'tp1',name:'兴趣标签定向',gender:'不限',ageGroups:['18-24','25-34'],locations:'美国, 加拿大, 英国'},
@@ -1126,15 +1424,120 @@ let dramaScheduleMap = new Map();
   const sel=document.getElementById('accountPackage');
   mockAccountPackages.forEach(p=>{const o=document.createElement('option');o.value=p.name;o.textContent=p.name;sel.appendChild(o)});
   sel.addEventListener('change',function(){
-    document.getElementById('accountCountHint').textContent=getPackageAccounts().length>0?('包内共 '+getPackageAccounts().length+' 个账户，默认每轮参与 5 个（可改，清空=全部）'):'请先选择账户包';
+    const pkg=mockAccountPackages.find(p=>p.name===this.value);
+    setActiveBtn('#taskDeliveryObject',document.querySelector('#taskDeliveryObject .btn-option[data-object="'+(pkg?pkg.object:'NetShort')+'"]'));
+    updateAccountCountHint();
+    syncTaskDeliveryFields();
   });
 })();
+function updateAccountCountHint(){
+  const n=getPackageAccounts().length;
+  document.getElementById('accountCountHint').textContent=n>0?('包内共 '+n+' 个账户，默认每轮参与 5 个（可改，清空=全部）'):'请先选择账户包';
+}
 function getPackageAccounts(){
   const pkgName=document.getElementById('accountPackage').value;
   const pkg=mockAccountPackages.find(p=>p.name===pkgName);
   if(!pkg||!Array.isArray(pkg.accounts))return [];
   return mockAllAccounts.filter(a=>pkg.accounts.includes(a.id));
 }
+function taskBtnVal(sel,key){const b=document.querySelector(sel+' .btn-option.active');return b?b.dataset[key]:''}
+function reloadTaskCallbackTemplate(){
+  const strategy={直投:2,W2A:1,H5:4}[taskBtnVal('#taskStrategy','strategy')];
+  const bizType=taskBtnVal('#taskBizType','type')==='收费'?2:1;
+  const plans=mockCallbackPlans.filter(p=>p.strategy===strategy&&p.businessType===bizType);
+  const sel=document.getElementById('taskCallbackTemplate'),cur=sel.value;
+  sel.innerHTML='<option value="">请选择回传模板</option>'+plans.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  sel.value=plans.some(p=>p.id===cur)?cur:'';
+}
+function reloadTaskH5Link(){
+  const bizType=taskBtnVal('#taskBizType','type')==='收费'?2:1;
+  const links=mockMonitorLinks.filter(l=>l.strategy===4&&l.businessType===bizType);
+  const sel=document.getElementById('taskH5Link'),cur=sel.value;
+  sel.innerHTML='<option value="">请选择H5</option>'+links.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');
+  sel.value=links.some(l=>l.id===cur)?cur:'';
+}
+function syncTaskDeliveryFields(){
+  const obj=taskBtnVal('#taskDeliveryObject','object');
+  document.querySelectorAll('#taskDeliveryObject .btn-option').forEach(b=>b.disabled=true);
+  document.getElementById('taskMmpItem').style.display=obj==='NetShort'?'none':'flex';
+  const onlyAf=obj==='NetToon'||obj==='FavorDrama';
+  const adjustBtn=document.querySelector('#taskMmp .btn-option[data-mmp="Adjust"]');
+  adjustBtn.disabled=onlyAf;
+  if(onlyAf&&adjustBtn.classList.contains('active'))setActiveBtn('#taskMmp',document.querySelector('#taskMmp .btn-option[data-mmp="AF"]'));
+  const directBtn=document.querySelector('#taskStrategy .btn-option[data-strategy="直投"]');
+  const h5Btn=document.querySelector('#taskStrategy .btn-option[data-strategy="H5"]');
+  directBtn.disabled=obj!=='NetShort';
+  h5Btn.style.display=obj==='NetShort'?'':'none';
+  if(obj!=='NetShort'&&taskBtnVal('#taskStrategy','strategy')==='直投')setActiveBtn('#taskStrategy',document.querySelector('#taskStrategy .btn-option[data-strategy="W2A"]'));
+  const strategy=taskBtnVal('#taskStrategy','strategy');
+  const appBtn=document.querySelector('#taskAdObjective .btn-option[data-value="app_promotion"]');
+  appBtn.disabled=obj!=='NetShort';
+  if(strategy==='直投'&&taskBtnVal('#taskAdObjective','value')!=='app_promotion')setActiveBtn('#taskAdObjective',appBtn);
+  if(strategy!=='直投'&&taskBtnVal('#taskAdObjective','value')!=='product_sales')setActiveBtn('#taskAdObjective',document.querySelector('#taskAdObjective .btn-option[data-value="product_sales"]'));
+  const isDirect=strategy==='直投',installStatus=taskBtnVal('#taskAppInstallStatus','value');
+  document.getElementById('taskH5LinkItem').style.display=strategy==='H5'?'flex':'none';
+  document.getElementById('taskAppInstallStatusItem').style.display=isDirect?'none':'flex';
+  document.getElementById('taskAppStoreItem').style.display=isDirect?'flex':'none';
+  document.getElementById('taskAppLinkItem').style.display=isDirect?'flex':'none';
+  document.getElementById('taskAppItem').style.display=(isDirect||installStatus==='not_installed')?'flex':'none';
+  document.getElementById('taskAppLink').value=mockAppStoreLinks[taskBtnVal('#taskAppStore','store')]||'';
+  document.getElementById('taskPixelIdItem').style.display=isDirect?'none':'flex';
+  document.getElementById('taskCtaLandingItem').style.display=isDirect?'none':'flex';
+  if(strategy!=='H5')document.getElementById('taskH5Link').value='';
+  updateAccountCountHint();
+  reloadTaskCallbackTemplate();reloadTaskH5Link();
+  syncTaskBidFields();
+}
+function syncTaskBidFields(){
+  const isDirect=taskBtnVal('#taskStrategy','strategy')==='直投';
+  const bidStrat=taskBtnVal('#taskBidStrategy','value');
+  const goalBtns={volume:'maximize_volume',value:'maximize_value',events:'maximize_app_events',installs:'maximize_app_installs'};
+  const keyOf={maximize_volume:'volume',maximize_value:'value',maximize_app_events:'events',maximize_app_installs:'installs'};
+  let vis,defGoal;
+  if(isDirect){
+    if(bidStrat==='max_count'){vis=['events','value','installs'];defGoal='events'}
+    else if(bidStrat==='cost_per_result'||bidStrat==='bid_cap'){vis=['events','installs'];defGoal='events'}
+    else {vis=['value'];defGoal='value'}
+  }else{
+    if(bidStrat==='max_count'){vis=['volume','value'];defGoal='volume'}
+    else if(bidStrat==='cost_per_result'||bidStrat==='bid_cap'){vis=['volume'];defGoal='volume'}
+    else {vis=['value'];defGoal='value'}
+  }
+  Object.entries(goalBtns).forEach(([k,v])=>{document.querySelector('#taskConversionGoal .btn-option[data-value="'+v+'"]').style.display=vis.includes(k)?'':'none'});
+  if(!vis.includes(keyOf[taskBtnVal('#taskConversionGoal','value')]))setActiveBtn('#taskConversionGoal',document.querySelector('#taskConversionGoal .btn-option[data-value="'+goalBtns[defGoal]+'"]'));
+  const goal=keyOf[taskBtnVal('#taskConversionGoal','value')];
+  let opts,allowEdit=true,showEvent=true;
+  if(isDirect){
+    if(goal==='events'){
+      if(bidStrat==='cost_per_result')opts=[['subscription','订阅'],['purchase','购物'],['ad_impression','应用内广告展示']];
+      else {opts=[['subscription','订阅']];allowEdit=false}
+    }else if(goal==='value'){
+      opts=[['purchase','购物'],['ad_impression','应用内广告展示']];
+    }else{showEvent=false}
+  }else{
+    opts=[['subscription','订阅'],['purchase','购物'],['register','注册'],['custom_event','自定义事件'],['ad_impression','AdImpression']];
+  }
+  document.getElementById('taskConversionEventItem').style.display=showEvent?'flex':'none';
+  const evSel=document.getElementById('taskConversionEvent');
+  if(showEvent){
+    const cur=evSel.value;
+    evSel.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+    evSel.value=opts.some(o=>o[0]===cur)?cur:opts[0][0];
+    evSel.disabled=!allowEdit;
+  }
+  const eventVal=showEvent?evSel.value:'';
+  document.getElementById('taskAttributionModelItem').style.display=isDirect?'none':'flex';
+  const customBtn=document.querySelector('#taskAttributionModel .btn-option[data-value="custom"]');
+  customBtn.disabled=isDirect||eventVal!=='purchase';
+  if(!isDirect&&eventVal!=='purchase'&&taskBtnVal('#taskAttributionModel','value')==='custom')setActiveBtn('#taskAttributionModel',document.querySelector('#taskAttributionModel .btn-option[data-value="standard"]'));
+  document.getElementById('taskBidCostItem').style.display=bidStrat==='cost_per_result'?'flex':'none';
+  const isRoas=bidStrat==='roas_goal';
+  document.getElementById('taskBidAmountLabel').textContent=isRoas?'ROAS目标':'出价金额';
+  document.getElementById('taskBidAmountPrefix').style.display=isRoas?'none':'';
+  document.getElementById('taskBidAmountSuffix').style.display=isRoas?'none':'';
+  document.getElementById('taskBidAmountItem').style.display=(bidStrat==='bid_cap'||isRoas)?'flex':'none';
+}
+function hideTaskDeliveryErrors(){[['taskH5Link','taskH5LinkError'],['taskChannelNo','taskChannelNoError'],['taskCallbackTemplate','taskCallbackTemplateError'],['taskPixelId','taskPixelIdError'],['taskCtaLandingCustom','taskCtaLandingError'],['taskApp','taskAppError'],['taskBidCost','taskBidCostError'],['taskBidAmount','taskBidAmountError']].forEach(([,err])=>document.getElementById(err).classList.remove('show'))}
 function tpDesc(tp){
   const parts=[tp.gender!=='不限'?tp.gender:'',tp.ageGroups.length?tp.ageGroups.join(',')+'岁':'',tp.locations||'不限地区'].filter(Boolean);
   return parts.join(' | ')||'全量定向';
@@ -1173,6 +1576,28 @@ function clearAllDramas(){
   renderAllDramaRows();
   resetMaterialPreview();
 }
+function openBatchScheduleModal(){
+  const keys=Array.from(dramaTargetingMap.keys());
+  if(!keys.length){alert('请先选择短剧');return}
+  const emptyCount=keys.filter(k=>!dramaScheduleMap.get(k)).length;
+  document.querySelector('#batchScheduleScope .btn-option[data-scope="all"]').textContent=`全部短剧 (${keys.length})`;
+  document.querySelector('#batchScheduleScope .btn-option[data-scope="empty"]').textContent=`仅未配置排期的短剧 (${emptyCount})`;
+  document.querySelectorAll('#batchScheduleScope .btn-option').forEach(b=>b.classList.toggle('active',b.dataset.scope==='all'));
+  document.getElementById('batchScheduleTime').value='';
+  document.getElementById('batchScheduleModal').style.display='flex';
+}
+function closeBatchScheduleModal(){document.getElementById('batchScheduleModal').style.display='none'}
+function applyBatchSchedule(){
+  const time=document.getElementById('batchScheduleTime').value;
+  if(!time){alert('请选择排期时间');return}
+  const scope=document.querySelector('#batchScheduleScope .btn-option.active').dataset.scope;
+  Array.from(dramaTargetingMap.keys()).forEach(k=>{if(scope==='all'||!dramaScheduleMap.get(k))dramaScheduleMap.set(k,time)});
+  renderAllDramaRows();
+  closeBatchScheduleModal();
+}
+document.querySelectorAll('#batchScheduleScope .btn-option').forEach(btn=>btn.addEventListener('click',function(){
+  document.querySelectorAll('#batchScheduleScope .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');
+}));
 function clearAllTargeting(){
   if(Array.from(dramaTargetingMap.values()).every(pkgs=>pkgs.length===0))return;
   if(!confirm('确定清空所有短剧的定向包分配？'))return;
@@ -1349,15 +1774,6 @@ const mockCallbackPlans=[
   {id:'2066837466278182914',name:'NS包FB-直投长留实验V1.0.0',strategy:2,businessType:2},
   {id:'2080641053732810754',name:'meta-H5-默认全回传',strategy:4,businessType:1},
 ];
-function reloadApCallbackTemplate(){
-  const strategy={直投:2,W2A:1,H5:4}[document.querySelector('#apStrategy .btn-option.active').dataset.strategy];
-  const bizType=document.querySelector('#apBizType .btn-option.active').dataset.type==='付费'?2:1;
-  const plans=mockCallbackPlans.filter(p=>p.strategy===strategy&&p.businessType===bizType);
-  const sel=document.getElementById('apCallbackTemplate');
-  sel.innerHTML='<option value="">请选择回传模板</option>'+plans.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-  if(!plans.some(p=>p.id===sel.value))sel.value='';
-}
-reloadApCallbackTemplate();
 // ===== 选择H5 — 不同的H5（落地页）由监测链接接口返回 =====
 const mockMonitorLinks=[
   {id:'2080641053732810754',name:'H5-东南亚短剧-标准',strategy:4,businessType:1},
@@ -1365,27 +1781,50 @@ const mockMonitorLinks=[
   {id:'2088834631521864302',name:'H5-付费充值-解锁页',strategy:4,businessType:2},
   {id:'2080641053732810755',name:'W2A-落地链接-默认',strategy:1,businessType:1},
 ];
-function reloadApH5Link(){
-  const item=document.getElementById('apH5LinkItem'),sel=document.getElementById('apH5Link');
-  const isH5=document.querySelector('#apStrategy .btn-option.active').dataset.strategy==='H5';
-  item.style.display=isH5?'flex':'none';
-  if(!isH5){sel.value='';return}
-  const bizType=document.querySelector('#apBizType .btn-option.active').dataset.type==='付费'?2:1;
-  const links=mockMonitorLinks.filter(l=>l.strategy===4&&l.businessType===bizType);
-  sel.innerHTML='<option value="">请选择H5</option>'+links.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');
-  if(!links.some(l=>l.id===sel.value))sel.value='';
+
+// ===== 投放配置选项（渠道号 / 像素ID / 收益方 / 赞助方） =====
+const mockChannelNos=['CH001','CH002','CH003','CH004','CH005','CH006','CH007','CH008'];
+const mockPixelOptions=['像素_A001','像素_B002','像素_C003','像素_D004','像素_E005','像素_JP006','像素_TEST','像素_G007'];
+const mockAppStoreLinks={google_play:'http://play.google.com/store/apps/details?id=com.netshort.abroad',app_store:'https://apps.apple.com/app/id1304527227859486'};
+const mockPartyCompanies=['Shenyang Wenyu Technology Co., Ltd.','netshort'];
+const mockPartyRegions=['TW-台湾','SG-新加坡','TH-泰国','AU-澳大利亚','EU-欧盟','BR-巴西','MY-马来西亚'];
+const apDefaultParties=()=>[['Shenyang Wenyu Technology Co., Ltd.','TW-台湾'],['Shenyang Wenyu Technology Co., Ltd.','SG-新加坡'],['netshort','TH-泰国'],['netshort','AU-澳大利亚'],['netshort','EU-欧盟'],['netshort','BR-巴西'],['netshort','MY-马来西亚']];
+let apParties={beneficiary:apDefaultParties(),sponsor:apDefaultParties()};
+document.getElementById('taskChannelNo').innerHTML='<option value="">请选择渠道号</option>'+mockChannelNos.map(c=>`<option value="${c}">${c}</option>`).join('');
+document.getElementById('taskPixelId').innerHTML='<option value="">请选择像素ID</option>'+mockPixelOptions.map(p=>`<option value="${p}">${p}</option>`).join('');
+
+function setActiveBtn(sel,btn){document.querySelectorAll(sel+' .btn-option').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
+function renderApParties(type){
+  const list=document.getElementById(type==='beneficiary'?'apBeneficiaryList':'apSponsorList');
+  const placeholder=type==='beneficiary'?'请选择收益方':'请选择赞助方';
+  list.innerHTML=apParties[type].map((row,i)=>`<div class="ap-party-row">
+    <select class="condition-select ap-party-company" onchange="apParties['${type}'][${i}][0]=this.value"><option value="">${placeholder}</option>${mockPartyCompanies.map(c=>`<option value="${c}"${c===row[0]?' selected':''}>${c}</option>`).join('')}</select>
+    <select class="condition-select ap-party-region" onchange="apParties['${type}'][${i}][1]=this.value"><option value="">请选择地区</option>${mockPartyRegions.map(r=>`<option value="${r}"${r===row[1]?' selected':''}>${r}</option>`).join('')}</select>
+    <span class="ap-party-del" onclick="removeApParty('${type}',${i})">&times;</span>
+  </div>`).join('');
 }
-reloadApH5Link();
+function addApParty(type){apParties[type].push(['','']);renderApParties(type)}
+function removeApParty(type,i){apParties[type].splice(i,1);renderApParties(type)}
+function openApAudienceModal(accountId){
+  const body=document.getElementById('apAudienceModalBody');
+  const list=accountId?mockAllAccounts.filter(a=>a.id===accountId):apSelectedAccounts;
+  body.innerHTML=list.length?list.map(a=>`${a.id}（${a.name}）`).join('<br>')+'<br><br>受众配置弹窗（原型占位）':'请先勾选账户';
+  document.getElementById('apAudienceModal').style.display='flex';
+}
+function closeApAudienceModal(){document.getElementById('apAudienceModal').style.display='none'}
+function batchConfigureAudience(){
+  if(!apSelectedAccounts.length){alert('请先勾选账户');return}
+  openApAudienceModal(null);
+}
 
 function openAccountPackageDrawer(){
   document.getElementById('accountPackageDrawer').style.display='flex';
-  const isDeli=document.querySelector('#apStrategy .btn-option.active').dataset.strategy==='直投';
-  document.querySelectorAll('.ap-app-field').forEach(el=>el.style.display=isDeli?'flex':'none');
-  document.querySelectorAll('.ap-w2a-field').forEach(el=>el.style.display=isDeli?'none':'flex');
-  reloadApCallbackTemplate();
-  reloadApH5Link();
+  apParties={beneficiary:apDefaultParties(),sponsor:apDefaultParties()};
+  renderApParties('beneficiary');renderApParties('sponsor');
+  document.getElementById('apAllAccountCount').textContent=mockAllAccounts.length;
   apSelectedAccounts=[];apCurrentPage=1;apFilteredData=mockAllAccounts;
   document.getElementById('apAccountSearch').value='';
+  document.getElementById('apSearchField').value='name';
   updateAccountPage();
   updateApSelectedArea();
 }
@@ -1396,27 +1835,43 @@ function closeAccountPackageDrawer(){
 }
 function filterAccountList(){
   const q=document.getElementById('apAccountSearch').value.toLowerCase();
-  apFilteredData=mockAllAccounts.filter(a=>a.name.toLowerCase().includes(q)||a.id.includes(q));
+  const field=document.getElementById('apSearchField').value;
+  apFilteredData=mockAllAccounts.filter(a=>field==='id'?a.id.includes(q):a.name.toLowerCase().includes(q));
   apCurrentPage=1;updateAccountPage();
 }
 function updateAccountPage(){
   const data=apFilteredData,start=(apCurrentPage-1)*apPageSize,pageData=data.slice(start,start+apPageSize);
   apAccountBody.innerHTML=pageData.map(a=>{
-    const added=apSelectedAccounts.some(s=>s.id===a.id);
-    return `<tr><td>${a.id}</td><td>${a.name}</td><td>${added?'<span class="added-tag">已添加</span>':`<button class="add-btn" onclick="addApAccount('${a.id}')">+ 添加</button>`}</td></tr>`;
+    const checked=apSelectedAccounts.some(s=>s.id===a.id);
+    return `<tr><td><input type="checkbox" class="ap-account-check" data-id="${a.id}"${checked?' checked':''} onchange="toggleApAccount('${a.id}',this.checked)"></td><td>${a.id}</td><td>${a.name}</td><td><a href="#" style="color:var(--primary)" onclick="openApAudienceModal('${a.id}');return false">配置受众</a></td></tr>`;
   }).join('');
-  const tp=Math.ceil(data.length/apPageSize);
+  const tp=Math.max(1,Math.ceil(data.length/apPageSize));
   let h=`<span>共 ${data.length} 条</span>`;
   h+=`<button class="page-btn" ${apCurrentPage<=1?'disabled':''} onclick="apCurrentPage--;updateAccountPage()">&lt;</button>`;
-  const pEnd=Math.min(tp,5),pStart=Math.max(1,apCurrentPage-2);
+  const pStart=Math.max(1,apCurrentPage-2);
   for(let i=pStart;i<=Math.min(pStart+4,tp);i++)h+=`<button class="page-btn${i===apCurrentPage?' active':''}" onclick="apCurrentPage=${i};updateAccountPage()">${i}</button>`;
   h+=`<button class="page-btn" ${apCurrentPage>=tp?'disabled':''} onclick="apCurrentPage++;updateAccountPage()">&gt;</button>`;
   apAccountPagination.innerHTML=h;
+  syncApCheckAll();
 }
-function addApAccount(id){
+function syncApCheckAll(){
+  const start=(apCurrentPage-1)*apPageSize,pageData=apFilteredData.slice(start,start+apPageSize);
+  document.getElementById('apAccountCheckAll').checked=pageData.length>0&&pageData.every(a=>apSelectedAccounts.some(s=>s.id===a.id));
+}
+function toggleApAccount(id,checked){
   const a=mockAllAccounts.find(x=>x.id===id);
-  if(a&&!apSelectedAccounts.some(x=>x.id===id))apSelectedAccounts.push(a);
-  updateApSelectedArea();updateAccountPage();
+  if(!a)return;
+  if(checked){if(!apSelectedAccounts.some(x=>x.id===id))apSelectedAccounts.push(a)}
+  else apSelectedAccounts=apSelectedAccounts.filter(x=>x.id!==id);
+  updateApSelectedArea();syncApCheckAll();
+}
+function toggleAllApAccounts(checked){
+  const start=(apCurrentPage-1)*apPageSize,pageData=apFilteredData.slice(start,start+apPageSize);
+  pageData.forEach(a=>{
+    if(checked){if(!apSelectedAccounts.some(s=>s.id===a.id))apSelectedAccounts.push(a)}
+    else apSelectedAccounts=apSelectedAccounts.filter(s=>s.id!==a.id);
+  });
+  updateAccountPage();updateApSelectedArea();
 }
 function removeApAccount(id){
   apSelectedAccounts=apSelectedAccounts.filter(a=>a.id!==id);
@@ -1424,22 +1879,18 @@ function removeApAccount(id){
 }
 function updateApSelectedArea(){
   const area=document.getElementById('apSelectedAccounts');
+  area.style.display=apSelectedAccounts.length?'flex':'none';
   area.innerHTML=`已选账户 (<b>${apSelectedAccounts.length}</b>)`+apSelectedAccounts.map(a=>`<span class="selected-account-tag"><span>${a.name}</span><span class="remove" onclick="removeApAccount('${a.id}')">&times;</span></span>`).join('');
 }
 function submitAccountPackage(){
   const name=document.getElementById('apName').value.trim();
   if(!name){alert('请输入账号包名称');return}
   if(!apSelectedAccounts.length){alert('请选择账户');return}
-  if(!document.getElementById('apCallbackTemplate').value){alert('请选择回传模板');return}
-  if(document.querySelector('#apStrategy .btn-option.active').dataset.strategy==='H5'&&!document.getElementById('apH5Link').value){alert('请选择H5');return}
   alert('账户包创建成功！');
   closeAccountPackageDrawer();
 }
 document.getElementById('apName').addEventListener('input',function(){document.getElementById('apNameCount').textContent=this.value.length+' / 50'});
-document.querySelectorAll('#apBizType .btn-option').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('#apBizType .btn-option').forEach(x=>x.classList.remove('active'));this.classList.add('active');reloadApCallbackTemplate();reloadApH5Link()}));
-document.querySelectorAll('#apStrategy .btn-option').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('#apStrategy .btn-option').forEach(x=>x.classList.remove('active'));this.classList.add('active');const isDeli=this.dataset.strategy==='直投';document.querySelectorAll('.ap-app-field').forEach(el=>el.style.display=isDeli?'flex':'none');document.querySelectorAll('.ap-w2a-field').forEach(el=>el.style.display=isDeli?'none':'flex');reloadApCallbackTemplate();reloadApH5Link()}));
-document.getElementById('apCta').addEventListener('input',function(){document.getElementById('apCtaCount').textContent=this.value.length+' / 26'});
-document.querySelectorAll('#apDelayedDeepLink .btn-option').forEach(b=>b.addEventListener('click',function(){document.querySelectorAll('#apDelayedDeepLink .btn-option').forEach(x=>x.classList.remove('active'));this.classList.add('active')}));
+document.querySelectorAll('#apDeliveryObject .btn-option').forEach(b=>b.addEventListener('click',function(){setActiveBtn('#apDeliveryObject',this)}));
 
 // ==================== 定向包管理 ====================
 const mockTargetingPackageData=[
@@ -1584,13 +2035,14 @@ function checkMaterialConditionRequired(){
     document.getElementById('materialConditionRequired').classList.remove('show');
     const btn=document.getElementById('btnPreview');
     if(btn){btn.disabled=!hasSelection;btn.style.opacity=hasSelection?'1':'0.5';btn.style.cursor=hasSelection?'pointer':'not-allowed'}
-    return;
+    return hasSelection;
   }
   const filterType=document.querySelector('#materialFilterType .btn-option.active').dataset.type;
   const needCheck=filterType==='custom',hasRows=document.querySelectorAll('#materialConditionGroup .condition-row').length>0;
   document.getElementById('materialConditionRequired').classList.toggle('show',needCheck&&!hasRows);
   const btn=document.getElementById('btnPreview');
   if(btn){btn.disabled=!(!needCheck||hasRows);btn.style.opacity=(!needCheck||hasRows)?'1':'0.5';btn.style.cursor=(!needCheck||hasRows)?'pointer':'not-allowed'}
+  return !needCheck||hasRows;
 }
 document.querySelectorAll('#materialFilterType .btn-option').forEach(btn=>{btn.addEventListener('click',function(){document.querySelectorAll('#materialFilterType .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');checkMaterialFilterVisible();syncTopupAvailability();checkMaterialConditionRequired();resetMaterialPreview()})});
 function bindBtnGroup(sel){
@@ -1599,6 +2051,75 @@ function bindBtnGroup(sel){
     resetMaterialPreview()})});
 }
 ['#materialCreateTime','#businessTypeBtns','#mediaFilterBtns','#statRangeBtns','#sortMetricBtns','#materialCountType'].forEach(bindBtnGroup);
+['#singleRoundMode','#totalRoundMode'].forEach(sel=>{
+  document.querySelectorAll(sel+' .btn-option').forEach(btn=>btn.addEventListener('click',function(){
+    document.querySelectorAll(sel+' .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');
+    document.getElementById(sel==='#singleRoundMode'?'singleRoundCustomWrap':'totalRoundCustomWrap').style.display=this.dataset.mode==='custom'?'flex':'none';
+    resetMaterialPreview();
+  }));
+});
+['#folderFilterMode','#taskAttributionModel','#taskMultiAdvertiser'].forEach(sel=>{
+  document.querySelectorAll(sel+' .btn-option').forEach(btn=>btn.addEventListener('click',function(){
+    document.querySelectorAll(sel+' .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');
+  }));
+});
+document.querySelectorAll('#taskBidStrategy .btn-option').forEach(b=>b.addEventListener('click',function(){
+  if(this.disabled)return;
+  setActiveBtn('#taskBidStrategy',this);
+  syncTaskBidFields();
+}));
+document.querySelectorAll('#taskConversionGoal .btn-option').forEach(b=>b.addEventListener('click',function(){
+  if(this.disabled)return;
+  setActiveBtn('#taskConversionGoal',this);
+  syncTaskBidFields();
+}));
+document.getElementById('taskConversionEvent').addEventListener('change',syncTaskBidFields);
+[['taskBidCost','taskBidCostError'],['taskBidAmount','taskBidAmountError']].forEach(([id,err])=>{
+  document.getElementById(id).addEventListener('input',()=>document.getElementById(err).classList.remove('show'));
+});
+document.querySelectorAll('#taskAppInstallStatus .btn-option').forEach(b=>b.addEventListener('click',function(){
+  setActiveBtn('#taskAppInstallStatus',this);
+  document.getElementById('taskAppError').classList.remove('show');
+  syncTaskDeliveryFields();
+}));
+document.querySelectorAll('#taskAppStore .btn-option').forEach(b=>b.addEventListener('click',function(){
+  setActiveBtn('#taskAppStore',this);
+  syncTaskDeliveryFields();
+}));
+document.querySelectorAll('#taskDeliveryObject .btn-option').forEach(b=>b.addEventListener('click',function(){
+  if(this.disabled)return;
+  setActiveBtn('#taskDeliveryObject',this);
+  hideTaskDeliveryErrors();syncTaskDeliveryFields();
+}));
+document.querySelectorAll('#taskStrategy .btn-option').forEach(b=>b.addEventListener('click',function(){
+  if(this.disabled)return;
+  setActiveBtn('#taskStrategy',this);
+  if(this.dataset.strategy==='直投')setActiveBtn('#taskAdObjective',document.querySelector('#taskAdObjective .btn-option[data-value="app_promotion"]'));
+  else setActiveBtn('#taskAdObjective',document.querySelector('#taskAdObjective .btn-option[data-value="product_sales"]'));
+  hideTaskDeliveryErrors();syncTaskDeliveryFields();
+}));
+document.querySelectorAll('#taskAdObjective .btn-option').forEach(b=>b.addEventListener('click',function(){
+  if(this.disabled)return;
+  setActiveBtn('#taskAdObjective',this);
+  if(this.dataset.value==='app_promotion')setActiveBtn('#taskStrategy',document.querySelector('#taskStrategy .btn-option[data-strategy="直投"]'));
+  else if(taskBtnVal('#taskStrategy','strategy')==='直投')setActiveBtn('#taskStrategy',document.querySelector('#taskStrategy .btn-option[data-strategy="W2A"]'));
+  hideTaskDeliveryErrors();syncTaskDeliveryFields();
+}));
+document.querySelectorAll('#taskMmp .btn-option').forEach(b=>b.addEventListener('click',function(){if(this.disabled)return;setActiveBtn('#taskMmp',this)}));
+document.querySelectorAll('#taskBizType .btn-option').forEach(b=>b.addEventListener('click',function(){setActiveBtn('#taskBizType',this);hideTaskDeliveryErrors();reloadTaskCallbackTemplate();reloadTaskH5Link()}));
+document.querySelectorAll('#taskCtaLandingType .btn-option').forEach(b=>b.addEventListener('click',function(){
+  setActiveBtn('#taskCtaLandingType',this);
+  const custom=this.dataset.value==='custom';
+  document.getElementById('taskCtaLandingCustom').style.display=custom?'':'none';
+  document.getElementById('taskCtaLandingAutoHint').style.display=custom?'none':'';
+  document.getElementById('taskCtaLandingError').classList.remove('show');
+}));
+[['taskH5Link','taskH5LinkError'],['taskChannelNo','taskChannelNoError'],['taskCallbackTemplate','taskCallbackTemplateError'],['taskPixelId','taskPixelIdError'],['taskCtaLandingCustom','taskCtaLandingError'],['taskApp','taskAppError']].forEach(([id,err])=>{
+  const el=document.getElementById(id);
+  ['input','change'].forEach(ev=>el.addEventListener(ev,()=>document.getElementById(err).classList.remove('show')));
+});
+document.getElementById('campaignNameSuffix').addEventListener('input',function(){document.getElementById('campaignNameSuffixCount').textContent=this.value.length+' / 10'});
+syncTaskDeliveryFields();
 
 // ==================== 素材选择方式切换 ====================
 document.querySelectorAll('#materialModeBtns .btn-option').forEach(btn=>{btn.addEventListener('click',function(){
@@ -1882,7 +2403,12 @@ function materialQuotaUsed(m){
   const s=String(currentEditingTaskId)+'#'+m.name;let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))>>>0;
   return x%2;
 }
-function materialQuotaFull(m){return materialQuotaUsed(m)>=(parseInt(document.getElementById('totalRepeatCount').value,10)||1)}
+const SINGLE_ROUND_LIMIT=10,TOTAL_REPEAT_LIMIT=50;
+function materialQuotaTotal(){
+  const mode=document.querySelector('#totalRoundMode .btn-option.active').dataset.mode;
+  return mode==='limit'?TOTAL_REPEAT_LIMIT:(parseInt(document.getElementById('totalRepeatCount').value,10)||1);
+}
+function materialQuotaFull(m){return materialQuotaUsed(m)>=materialQuotaTotal()}
 function materialMatchesMainFilter(m){
   if(!savedMaterialForms.includes(m.type==='图片'?'image':'video'))return false;
   const filterType=document.querySelector('#materialFilterType .btn-option.active').dataset.type;
@@ -1980,8 +2506,18 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
   const ev1=document.querySelectorAll('#endConditionGroup .condition-input')[0].value,ev2=document.querySelectorAll('#endConditionGroup .condition-input')[1].value;
   const accountPkg=document.getElementById('accountPackage').value,cl=document.getElementById('campaignLimit').value;
   if(!taskName){alert('请输入任务名称');return}if(!executeFrequency){alert('请输入执行频率');return}
-  if(!document.getElementById('singleRoundRepeat').value){alert('请输入素材单轮投放次数');return}
-  if(!document.getElementById('totalRepeatCount').value){alert('请输入素材累计投放次数');return}
+  const singleMode=document.querySelector('#singleRoundMode .btn-option.active').dataset.mode;
+  const totalMode=document.querySelector('#totalRoundMode .btn-option.active').dataset.mode;
+  const singleVal=singleMode==='limit'?'limit':document.getElementById('singleRoundRepeat').value;
+  const totalVal=totalMode==='limit'?'limit':document.getElementById('totalRepeatCount').value;
+  if(singleMode==='custom'){
+    if(!singleVal||+singleVal<1){alert('请输入素材单轮投放次数');return}
+    if(+singleVal>SINGLE_ROUND_LIMIT){alert('素材单轮投放次数不能超过当前上限 '+SINGLE_ROUND_LIMIT);return}
+  }
+  if(totalMode==='custom'){
+    if(!totalVal||+totalVal<1){alert('请输入素材累计投放次数');return}
+    if(+totalVal>TOTAL_REPEAT_LIMIT){alert('素材累计投放次数不能超过当前上限 '+TOTAL_REPEAT_LIMIT);return}
+  }
   if(dramas.length===0){alert('请选择短剧');return}if(dramas.some(d=>d.targetingPackages.length===0)){alert('请为每个短剧分配至少一个定向包');return}if(!ev1||!ev2){alert('请填写结束运行条件的数值');return}
   if(dramas.some(d=>d.status==='预上线'&&!d.scheduleTime)){alert('已选预上线短剧，请为该短剧填写排期时间');return}
   if(!accountPkg){alert('请选择投放账户');return}if(cl&&+cl<1){alert('计划创建上限不能小于1（不填=不限）');return}
@@ -1990,11 +2526,30 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
   if(accountCount&&+accountCount<1){alert('每轮账户数不能小于1');return}
   if(pkgAccounts.length===0){alert('当前账户包内无账户');return}
   if(accountCount&&+accountCount>pkgAccounts.length){alert('每轮账户数不能超过包内账户数（'+pkgAccounts.length+'）');return}
+  const strategy=taskBtnVal('#taskStrategy','strategy'),bizType=taskBtnVal('#taskBizType','type'),ctaLandingType=taskBtnVal('#taskCtaLandingType','value'),installStatus=taskBtnVal('#taskAppInstallStatus','value'),bidStrat=taskBtnVal('#taskBidStrategy','value');
+  if(!document.getElementById('taskChannelNo').value){document.getElementById('taskChannelNoError').classList.add('show');return}
+  if(!document.getElementById('taskCallbackTemplate').value){document.getElementById('taskCallbackTemplateError').classList.add('show');return}
+  if((strategy==='直投'||installStatus==='not_installed')&&!document.getElementById('taskApp').value){document.getElementById('taskAppError').classList.add('show');return}
+  if(strategy==='H5'&&!document.getElementById('taskH5Link').value){document.getElementById('taskH5LinkError').classList.add('show');return}
+  if(strategy!=='直投'&&!document.getElementById('taskPixelId').value){document.getElementById('taskPixelIdError').classList.add('show');return}
+  if(strategy!=='直投'&&ctaLandingType==='custom'&&!document.getElementById('taskCtaLandingCustom').value.trim()){document.getElementById('taskCtaLandingError').classList.add('show');return}
+  if(bidStrat==='cost_per_result'&&!document.getElementById('taskBidCost').value.trim()){document.getElementById('taskBidCostError').classList.add('show');return}
+  if((bidStrat==='bid_cap'||bidStrat==='roas_goal')&&!document.getElementById('taskBidAmount').value.trim()){document.getElementById('taskBidAmountError').classList.add('show');return}
   const formData={taskName,status:document.querySelector('.btn-option[data-status].active').dataset.status,
     timeRanges:Array.from(document.querySelectorAll('#timeRangeContainer .time-range-group')).map(r=>({start:r.querySelectorAll('.time-input')[0].value,end:r.querySelectorAll('.time-input')[1].value})),
+    deliveryObject:document.querySelector('#taskDeliveryObject .btn-option.active').dataset.object,campaignNameSuffix:document.getElementById('campaignNameSuffix').value,
+    strategy,bizType,mmp:taskBtnVal('#taskMmp','mmp'),channelNo:document.getElementById('taskChannelNo').value,callbackTemplate:document.getElementById('taskCallbackTemplate').value,
+    h5Link:strategy==='H5'?document.getElementById('taskH5Link').value:'',pixelId:strategy==='直投'?'':document.getElementById('taskPixelId').value,
+    ctaLanding:strategy==='直投'?null:{type:ctaLandingType,text:ctaLandingType==='custom'?document.getElementById('taskCtaLandingCustom').value.trim():''},
+    adObjective:document.querySelector('#taskAdObjective .btn-option.active').dataset.value,dailyBudget:document.getElementById('taskDailyBudget').value,
+    bidStrategy:document.querySelector('#taskBidStrategy .btn-option.active').dataset.value,appInstallStatus:strategy==='直投'?'':installStatus,app:(strategy==='直投'||installStatus==='not_installed')?document.getElementById('taskApp').value:'',appStore:strategy==='直投'?taskBtnVal('#taskAppStore','store'):'',appLink:strategy==='直投'?document.getElementById('taskAppLink').value:'',
+    conversionGoal:document.querySelector('#taskConversionGoal .btn-option.active').dataset.value,conversionEvent:document.getElementById('taskConversionEventItem').style.display==='none'?'':document.getElementById('taskConversionEvent').value,
+    attributionModel:strategy==='直投'?'':taskBtnVal('#taskAttributionModel','value'),attributionSetting:document.getElementById('taskAttributionSetting').value,
+    bidCost:bidStrat==='cost_per_result'?document.getElementById('taskBidCost').value.trim():'',bidAmount:bidStrat==='bid_cap'?document.getElementById('taskBidAmount').value.trim():'',roasGoal:bidStrat==='roas_goal'?document.getElementById('taskBidAmount').value.trim():'',
+    billingType:'cpm',multiAdvertiser:document.querySelector('#taskMultiAdvertiser .btn-option.active').dataset.value,cta:document.getElementById('taskCta').value,advantageMaterial:document.getElementById('taskAdvantageMaterial').value,
     executeFrequency,dramas,endConditions:[{metric:'series_count',operator:'>=',value:ev1},{metric:'account_count',operator:'>=',value:ev2}],campaignLimit:cl?+cl:0,
     account:{package:accountPkg,accountCount:+accountCount},
-    material:materialMode==='specify'?{mode:'specify',forms:[...new Set(confirmedMaterials.map(m=>m.type==='图片'?'image':'video'))],items:confirmedMaterials.map(m=>m.id),singleRoundRepeat:document.getElementById('singleRoundRepeat').value||1,totalRepeatCount:document.getElementById('totalRepeatCount').value||1,adCount:document.getElementById('adCount').value||6}:{mode:'filter',forms:savedMaterialForms.slice(),createTime:document.querySelector('#materialCreateTime .btn-option.active').dataset.day,
+    material:materialMode==='specify'?{mode:'specify',forms:[...new Set(confirmedMaterials.map(m=>m.type==='图片'?'image':'video'))],items:confirmedMaterials.map(m=>m.id),singleRoundRepeat:singleVal,totalRepeatCount:totalVal,adCount:document.getElementById('adCount').value||30}:{mode:'filter',forms:savedMaterialForms.slice(),createTime:document.querySelector('#materialCreateTime .btn-option.active').dataset.day,
       filterType:document.querySelector('#materialFilterType .btn-option.active').dataset.type,
       businessType:document.querySelector('#businessTypeBtns .btn-option.active').dataset.type,
       media:document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type,
@@ -2002,10 +2557,10 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
       sortMetric:document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric,
       materialCount:document.querySelector('#materialCountType .btn-option.active').dataset.type==='custom'?document.getElementById('materialCount').value:'unlimit',
       conditions:Array.from(document.querySelectorAll('#materialConditionGroup .condition-row')).map(r=>{const m=r.querySelector('.material-condition-metric').value,o=r.querySelector('.material-condition-operator').value,[v1,v2]=conditionRowValue(r);return o==='between'?{metric:m,operator:o,min:v1,max:v2}:{metric:m,operator:o,value:v1}}),
-      singleRoundRepeat:document.getElementById('singleRoundRepeat').value||1,
-      totalRepeatCount:document.getElementById('totalRepeatCount').value||1,
+      singleRoundRepeat:singleVal,
+      totalRepeatCount:totalVal,
       topup:getTopupConfig(),
-      adCount:document.getElementById('adCount').value||6}};
+      adCount:document.getElementById('adCount').value||30}};
   console.log('提交数据：',formData);alert('任务创建成功！');closeTaskModal()});
 
 // ==================== 表格渲染 ====================
@@ -2056,7 +2611,7 @@ function resetTaskFilter(){
 }
 
 // 账户包
-function renderAccountPackages(p=1){renderTable('accountPackageTableBody',mockAccountPackages,['id','name','bizType','channel','channelNo','strategy','template','pixel','created','updated'],10,[{label:'编辑'},{label:'复制'},{label:'删除'}]);renderPagination('accountPackagePagination',mockAccountPackages.length,10,p=>renderAccountPackages(p))}
+function renderAccountPackages(p=1){renderTable('accountPackageTableBody',mockAccountPackages,['id','name','object','created','updated'],10,[{label:'编辑'},{label:'复制'},{label:'删除'}]);renderPagination('accountPackagePagination',mockAccountPackages.length,10,p=>renderAccountPackages(p))}
 
 // 广告系列
 const campaigns=Array.from({length:80},(_,i)=>{const drama=mockDramas[i%8],pkg=mockAccountPackages[i%8],strategies=['转化价值最大化','广告花费回报目标','销量'];return{id:1000+i,taskId:autoTasks[i%20].id,campaignId:`C2026${String(i+1).padStart(5,'0')}`,name:`${drama}-系列_${String(i+1).padStart(3,'0')}`,accountName:pkg.name,accountId:`A${String(i+100).padStart(5,'0')}`,scriptNo:`SC${String(i+1).padStart(5,'0')}`,scriptName:`${drama}`,channelName:pkg.channel,channelNo:pkg.channelNo,uploadStatus:Math.random()>.3?'上传成功':'上传失败',status:Math.random()>.3?'已开启':'已关闭',bidStrategy:strategies[Math.floor(Math.random()*3)],dailyBudget:`$${Math.floor(Math.random()*500+50)}`,optimization:mockOptimizations[Math.floor(Math.random()*3)],failReason:Math.random()>.7?'网络超时':'',drama,linkName:`${drama}_Link`,template:pkg.template,created:`2026-06-${String(24-Math.floor(Math.random()*14)).padStart(2,'0')}`,updated:`2026-06-${String(24-Math.floor(Math.random()*14)).padStart(2,'0')}`}});
