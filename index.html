@@ -632,6 +632,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
           <button type="button" class="btn-option" data-object="NetToon">NetToon</button>
           <button type="button" class="btn-option" data-object="HopReel">HopReel</button>
           <button type="button" class="btn-option" data-object="FavorDrama">FavorDrama</button>
+          <button type="button" class="btn-option" data-object="小程序">小程序</button>
         </div></div>
       </div>
       <div class="form-item">
@@ -912,6 +913,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
           <button type="button" class="btn-option" data-type="tiktok">TikTok</button>
         </div></div>
       </div>
+      <div class="form-item" id="materialEndItem" style="display:none">
+        <label><span class="required">*</span>素材数据源</label>
+        <div class="form-control"><div class="btn-group" id="materialEndBtns">
+          <button type="button" class="btn-option active" data-end="NS">NS</button>
+          <button type="button" class="btn-option" data-end="H5">H5</button>
+          <button type="button" class="btn-option" data-end="NT">NT</button>
+          <button type="button" class="btn-option" data-end="HR">HR</button>
+          <button type="button" class="btn-option" data-end="FD">FD</button>
+          <button type="button" class="btn-option" data-end="XCX">XCX</button>
+        </div>
+        <span class="tip-text" style="display:block;line-height:18px">单选，默认跟随当前投放端；筛选条件作用在所选端素材自身的数据上，投放时按投放端取同素材code 的端版本</span></div>
+      </div>
       <div class="form-item" id="materialCountItem" style="display:none">
         <label><span class="required">*</span>素材数量</label>
         <div class="form-control"><div class="btn-group" id="materialCountType">
@@ -1075,6 +1088,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
           <button type="button" class="btn-option" data-object="NetToon">NetToon</button>
           <button type="button" class="btn-option" data-object="HopReel">HopReel</button>
           <button type="button" class="btn-option" data-object="FavorDrama">FavorDrama</button>
+          <button type="button" class="btn-option" data-object="小程序">小程序</button>
         </div></div>
       </div>
       <div class="form-item">
@@ -1411,6 +1425,7 @@ const mockAccountPackages = [
   {id:360,object:'NetShort',name:'复制-ja_JP_JP-NetShort-1账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH006',strategy:'H5',template:'回传模板_JP',pixel:'像素_JP006',accounts:['999948985558804'],created:'2026-06-10',updated:'2026-06-23'},
   {id:361,object:'NetShort',name:'账户包F-测试专用-NetShort-2账户',bizType:'收费',channel:'测试渠道',channelNo:'CH007',strategy:'直投',template:'回传模板_TEST',pixel:'像素_TEST',accounts:['998612658582875','999832261935300'],created:'2026-06-12',updated:'2026-06-24'},
   {id:362,object:'FavorDrama',name:'账户包G-南美投放-FavorDrama-3账户',bizType:'付费',channel:'Meta渠道',channelNo:'CH008',strategy:'直投',template:'回传模板_007',pixel:'像素_G007',accounts:['997512479903737','997246898942846','994312602786428'],created:'2026-06-15',updated:'2026-06-24'},
+  {id:363,object:'小程序',name:'账户包H-东南亚投放-小程序-2账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH009',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',accounts:['997371009081920','997512479903737'],created:'2026-06-18',updated:'2026-06-24'},
 ];
 const mockTargetingPackages = [
   {id:'tp1',name:'兴趣标签定向',gender:'不限',ageGroups:['18-24','25-34'],locations:'美国, 加拿大, 英国'},
@@ -1488,6 +1503,21 @@ function syncTaskDeliveryFields(){
   updateAccountCountHint();
   reloadTaskCallbackTemplate();reloadTaskH5Link();
   syncTaskBidFields();
+  syncMaterialEndFilter();
+}
+function deliveryEnd(){
+  const obj=taskBtnVal('#taskDeliveryObject','object')||'NetShort';
+  const strategy=taskBtnVal('#taskStrategy','strategy');
+  if(obj==='NetShort'&&strategy==='H5')return 'H5';
+  return {NetShort:'NS',NetToon:'NT',HopReel:'HR',FavorDrama:'FD','小程序':'XCX'}[obj]||'NS';
+}
+function syncMaterialEndFilter(){
+  const end=deliveryEnd();
+  if(materialEndSyncedEnd===end)return;
+  const first=materialEndSyncedEnd===null;
+  materialEndSyncedEnd=end;
+  document.querySelectorAll('#materialEndBtns .btn-option').forEach(b=>b.classList.toggle('active',b.dataset.end===end));
+  if(!first)resetMaterialPreview();
 }
 function syncTaskBidFields(){
   const isDirect=taskBtnVal('#taskStrategy','strategy')==='直投';
@@ -1610,6 +1640,7 @@ function clearAllTargeting(){
 let currentTargetingDramaKey=null,editingTpId=null,batchSelectedIds=[];
 let materialMode='filter',confirmedMaterials=[],materialSelected={},materialFiltered=[],matPage=0;
 let savedMaterialForms=['video'],dialogForm='video',currentEditingTaskId=null;
+let materialEndSyncedEnd=null;
 function openTargetingDrawer(btn){
   if(btn&&btn.dataset&&btn.dataset.key){
     currentTargetingDramaKey=btn.dataset.key;
@@ -2028,7 +2059,7 @@ document.getElementById('addTimeRange').addEventListener('click',function(){
 // ==================== 素材配置 ====================
 function checkMaterialFilterVisible(){
   const isCustom=document.querySelector('#materialFilterType .btn-option.active').dataset.type==='custom';
-  ['statRangeItem','materialConditionItem','sortMetricItem','materialCountItem','businessTypeItem','mediaFilterItem'].forEach(id=>document.getElementById(id).style.display=isCustom?'flex':'none');
+  ['statRangeItem','materialConditionItem','sortMetricItem','materialCountItem','businessTypeItem','mediaFilterItem','materialEndItem'].forEach(id=>document.getElementById(id).style.display=isCustom?'flex':'none');
 }
 function checkMaterialConditionRequired(){
   if(materialMode==='specify'){
@@ -2051,7 +2082,7 @@ function bindBtnGroup(sel){
     if(sel==='#materialCountType')document.getElementById('materialCountInput').style.display=this.dataset.type==='custom'?'flex':'none';
     resetMaterialPreview()})});
 }
-['#materialCreateTime','#businessTypeBtns','#mediaFilterBtns','#statRangeBtns','#sortMetricBtns','#materialCountType'].forEach(bindBtnGroup);
+['#materialCreateTime','#businessTypeBtns','#mediaFilterBtns','#materialEndBtns','#statRangeBtns','#sortMetricBtns','#materialCountType'].forEach(bindBtnGroup);
 ['#singleRoundMode','#totalRoundMode'].forEach(sel=>{
   document.querySelectorAll(sel+' .btn-option').forEach(btn=>btn.addEventListener('click',function(){
     document.querySelectorAll(sel+' .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');
@@ -2259,7 +2290,8 @@ function renderMaterialCards(){
       const noCost=isImage?'':'<span class="mat-card-badge" style="position:absolute;top:8px;right:8px;background:#fff2cc;color:#e69820">无消耗</span>';
       const duration=isImage?'':`<div style="display:flex;justify-content:flex-end;font-size:12px;color:#333;margin-bottom:4px"><span>${m.duration}</span></div>`;
       const thumb=isImage?'<div class="material-card-thumb image">图片素材</div>':'<div class="material-card-thumb">素材</div>';
-      return `<div class="material-card${sel}" data-type="${isImage?'image':'video'}" data-id="${m.id}" onclick="toggleMaterialSelect('${m.id}')"><input type="checkbox" style="position:absolute;top:8px;left:8px"${ck} onclick="event.stopPropagation();toggleMaterialSelect('${m.id}')">${typeBadge}${noCost}${thumb}<div style="display:flex;justify-content:space-between;font-size:12px;color:#333;margin-bottom:4px"><span>${m.w} * ${m.h}</span><span style="background:#555;color:#fff;padding:2px 5px;border-radius:3px">${m.size}</span></div>${duration}<div style="font-size:12px;color:#666;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:8px" title="${m.name}">${m.name}</div><div style="font-size:13px;color:#9944cc;background:#f8f0ff;padding:3px 4px;border-radius:3px;margin-bottom:6px">${m.vnName||''}</div><div style="display:flex;justify-content:space-between;font-size:12px"><span class="mat-card-badge" style="background:#fff2cc;color:#e69820">${m.source}</span><span class="mat-card-badge" style="background:#e6ffe6;color:#289c28">${m.time}</span></div></div>`;
+      const endBadge=`<span class="mat-card-badge" style="background:${m.end?'#e8f4ff':'#f5f5f5'};color:${m.end?'#1a73e8':'#909399'}">${m.end||'未识别'}</span>`;
+      return `<div class="material-card${sel}" data-type="${isImage?'image':'video'}" data-id="${m.id}" onclick="toggleMaterialSelect('${m.id}')"><input type="checkbox" style="position:absolute;top:8px;left:8px"${ck} onclick="event.stopPropagation();toggleMaterialSelect('${m.id}')">${typeBadge}${noCost}${thumb}<div style="display:flex;justify-content:space-between;font-size:12px;color:#333;margin-bottom:4px"><span>${m.w} * ${m.h}</span><span style="background:#555;color:#fff;padding:2px 5px;border-radius:3px">${m.size}</span></div>${duration}<div style="font-size:12px;color:#666;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:4px" title="${m.name}">${m.name}</div><div style="display:flex;align-items:center;gap:4px;margin-bottom:6px"><span style="font-size:12px;color:#909399">端</span>${endBadge}<span style="font-size:12px;color:#bbb;margin-left:auto" title="素材code">${m.materialId||'—'}</span></div><div style="font-size:13px;color:#9944cc;background:#f8f0ff;padding:3px 4px;border-radius:3px;margin-bottom:6px">${m.vnName||''}</div><div style="display:flex;justify-content:space-between;font-size:12px"><span class="mat-card-badge" style="background:#fff2cc;color:#e69820">${m.source}</span><span class="mat-card-badge" style="background:#e6ffe6;color:#289c28">${m.time}</span></div></div>`;
     }).join('');
   }
   const pag=document.getElementById('matPagination');
@@ -2353,22 +2385,73 @@ function getTopupConfig(){
 
 // ==================== 素材预览 ====================
 const mockMaterialData=[
-  {id:'mat_001',type:'视频',name:'素材_001.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-12 13:38:53',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:1234,doroi:2.3,d0AdRoi:1.8,d0Iaa:456,compliance:85,oldCompliance:78,created:'2026-05-12',businessType:'免费',media:'Meta'},
-  {id:'mat_002',type:'视频',name:'素材_002.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'椿芽',time:'2026-05-11 13:38:53',user:'运营B',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Blooming',lang:'英文',cost:856,doroi:1.8,d0AdRoi:1.2,d0Iaa:320,compliance:72,oldCompliance:65,created:'2026-05-11',businessType:'付费',media:'TikTok'},
-  {id:'mat_003',type:'视频',name:'素材_003.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'檀檀灰',time:'2026-05-10 09:12:40',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'บุษบา',lang:'泰文',cost:2100,doroi:3.1,d0AdRoi:2.5,d0Iaa:780,compliance:91,oldCompliance:88,created:'2026-05-10',businessType:'免费',media:'Meta'},
-  {id:'mat_004',type:'视频',name:'素材_004.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-13 09:12:40',user:'运营C',tags:['测试'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Mekar',lang:'马来文',cost:450,doroi:0.9,d0AdRoi:0.6,d0Iaa:180,compliance:58,oldCompliance:42,created:'2026-05-13',businessType:'付费',media:'Meta'},
-  {id:'mat_005',type:'视频',name:'素材_005.mp4',vnName:'Cuồng Phong',w:1080,h:1920,size:'348MB',duration:'00:19:02',source:'繁星',time:'2026-05-09 15:26:10',user:'运营B',tags:['爆款'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'中文',cost:3200,doroi:4.5,d0AdRoi:3.8,d0Iaa:1200,compliance:95,oldCompliance:91,created:'2026-05-09',businessType:'付费',media:'TikTok'},
-  {id:'mat_006',type:'视频',name:'素材_006.mp4',vnName:'Cuồng Phong',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'繁星',time:'2026-05-08 15:26:10',user:'运营A',tags:['新素材'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'The Knockout',lang:'英文',cost:1890,doroi:2.7,d0AdRoi:2.1,d0Iaa:650,compliance:80,oldCompliance:73,created:'2026-05-08',businessType:'免费',media:'Meta'},
-  {id:'mat_007',type:'视频',name:'素材_007.mp4',vnName:'Mùa Dài Đằng Đẵng',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-11 11:04:22',user:'运营C',tags:['测试'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'漫长的季节',lang:'中文',cost:670,doroi:1.5,d0AdRoi:1.0,d0Iaa:240,compliance:66,oldCompliance:55,created:'2026-05-11',businessType:'免费',media:'TikTok'},
-  {id:'mat_008',type:'视频',name:'素材_008.mp4',vnName:'Mùa Dài Đằng Đẵng',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'椿芽',time:'2026-05-07 11:04:22',user:'运营B',tags:['爆款'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'The Long Season',lang:'英文',cost:980,doroi:2.0,d0AdRoi:1.6,d0Iaa:410,compliance:74,oldCompliance:68,created:'2026-05-07',businessType:'付费',media:'Meta'},
-  {id:'mat_009',type:'视频',name:'素材_009.mp4',vnName:'Tam Thể',w:1080,h:1920,size:'347MB',duration:'00:18:59',source:'繁星',time:'2026-05-13 10:42:55',user:'运营A',tags:['爆款','新素材'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'三体',lang:'中文',cost:5600,doroi:5.2,d0AdRoi:4.5,d0Iaa:2100,compliance:98,oldCompliance:96,created:'2026-05-13',businessType:'付费',media:'Meta'},
-  {id:'mat_010',type:'视频',name:'素材_010.mp4',vnName:'Tam Thể',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'繁星',time:'2026-05-06 10:42:55',user:'运营B',tags:['新素材'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'Three-Body',lang:'英文',cost:4200,doroi:4.8,d0AdRoi:4.0,d0Iaa:1650,compliance:93,oldCompliance:90,created:'2026-05-06',businessType:'免费',media:'TikTok'},
-  {id:'mat_011',type:'视频',name:'素材_011.mp4',vnName:'Khánh Dư Niên',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'檀檀灰',time:'2026-05-12 16:31:47',user:'运营C',tags:['爆款'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'庆余年',lang:'中文',cost:1500,doroi:2.9,d0AdRoi:2.2,d0Iaa:580,compliance:82,oldCompliance:76,created:'2026-05-12',businessType:'免费',media:'Meta'},
-  {id:'mat_012',type:'视频',name:'素材_012.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1100,doroi:2.1,d0AdRoi:1.7,d0Iaa:390,compliance:76,oldCompliance:69,created:'2026-05-10',businessType:'付费',media:'TikTok'},
-  {id:'mat_013',type:'图片',name:'546_YUANHUA_EC_TW_N890_261026_MF_AISC_封面.jpg',vnName:'Hoa Phồn Hoa',w:1440,h:1800,size:'6.2MB',duration:'',source:'椿芽',time:'2026-10-26 10:20:00',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'免费',media:'Meta'},
-  {id:'mat_014',type:'图片',name:'547_YUANHUA_EC_TW_N890_261026_FF_MYAISC_横版.png',vnName:'Hoa Phồn Hoa',w:1080,h:1350,size:'4.8MB',duration:'',source:'椿芽',time:'2026-10-26 10:21:00',user:'运营B',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Blooming',lang:'英文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'付费',media:'Meta'},
-  {id:'mat_015',type:'图片',name:'548_LIHE_EC_ID_LM021_261026_MF_NU_封面.jpg',vnName:'Cuồng Phong',w:1440,h:1800,size:'5.6MB',duration:'',source:'繁星',time:'2026-10-26 10:22:00',user:'运营C',tags:['爆款'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'泰文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'免费',media:'Meta'}
+  {id:'mat_001',type:'视频',name:'1_songyue_YP_ZH_N120_260512_MF_AISC_NS.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-12 13:38:53',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:1234,doroi:2.3,d0AdRoi:1.8,d0Iaa:456,compliance:85,oldCompliance:78,created:'2026-05-12',businessType:'免费',media:'Meta'},
+  {id:'mat_002',type:'视频',name:'2_songyue_HJ_EN_N120_260511_FF_AISC_NS.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'椿芽',time:'2026-05-11 13:38:53',user:'运营B',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Blooming',lang:'英文',cost:856,doroi:1.8,d0AdRoi:1.2,d0Iaa:320,compliance:72,oldCompliance:65,created:'2026-05-11',businessType:'付费',media:'TikTok'},
+  {id:'mat_003',type:'视频',name:'3_songyue_EC_TH_N120_260510_MF_AISC_NS.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'檀檀灰',time:'2026-05-10 09:12:40',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'บุษบา',lang:'泰文',cost:2100,doroi:3.1,d0AdRoi:2.5,d0Iaa:780,compliance:91,oldCompliance:88,created:'2026-05-10',businessType:'免费',media:'Meta'},
+  {id:'mat_004',type:'视频',name:'1_yuanhua_YP_MS_N120_260513_FF_AISC_NS.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-13 09:12:40',user:'运营C',tags:['测试'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Mekar',lang:'马来文',cost:450,doroi:0.9,d0AdRoi:0.6,d0Iaa:180,compliance:58,oldCompliance:42,created:'2026-05-13',businessType:'付费',media:'Meta'},
+  {id:'mat_005',type:'视频',name:'1_lihe_YP_ZH_N019_260509_FF_AISC_NS.mp4',vnName:'Cuồng Phong',w:1080,h:1920,size:'348MB',duration:'00:19:02',source:'繁星',time:'2026-05-09 15:26:10',user:'运营B',tags:['爆款'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'中文',cost:3200,doroi:4.5,d0AdRoi:3.8,d0Iaa:1200,compliance:95,oldCompliance:91,created:'2026-05-09',businessType:'付费',media:'TikTok'},
+  {id:'mat_006',type:'视频',name:'2_lihe_HJ_EN_N019_260508_MF_AISC_NS.mp4',vnName:'Cuồng Phong',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'繁星',time:'2026-05-08 15:26:10',user:'运营A',tags:['新素材'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'The Knockout',lang:'英文',cost:1890,doroi:2.7,d0AdRoi:2.1,d0Iaa:650,compliance:80,oldCompliance:73,created:'2026-05-08',businessType:'免费',media:'Meta'},
+  {id:'mat_007',type:'视频',name:'1_amu_YP_ZH_N021_260511_MF_AISC_NS.mp4',vnName:'Mùa Dài Đằng Đẵng',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-11 11:04:22',user:'运营C',tags:['测试'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'漫长的季节',lang:'中文',cost:670,doroi:1.5,d0AdRoi:1.0,d0Iaa:240,compliance:66,oldCompliance:55,created:'2026-05-11',businessType:'免费',media:'TikTok'},
+  {id:'mat_008',type:'视频',name:'2_amu_BQ_EN_N021_260507_FF_AISC_NS.mp4',vnName:'Mùa Dài Đằng Đẵng',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'椿芽',time:'2026-05-07 11:04:22',user:'运营B',tags:['爆款'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'The Long Season',lang:'英文',cost:980,doroi:2.0,d0AdRoi:1.6,d0Iaa:410,compliance:74,oldCompliance:68,created:'2026-05-07',businessType:'付费',media:'Meta'},
+  {id:'mat_009',type:'视频',name:'1_xiaoman_YP_ZH_N025_260513_FF_AISC_NS.mp4',vnName:'Tam Thể',w:1080,h:1920,size:'347MB',duration:'00:18:59',source:'繁星',time:'2026-05-13 10:42:55',user:'运营A',tags:['爆款','新素材'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'三体',lang:'中文',cost:5600,doroi:5.2,d0AdRoi:4.5,d0Iaa:2100,compliance:98,oldCompliance:96,created:'2026-05-13',businessType:'付费',media:'Meta'},
+  {id:'mat_010',type:'视频',name:'2_xiaoman_EC_EN_N025_260506_MF_AISC_NS.mp4',vnName:'Tam Thể',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'繁星',time:'2026-05-06 10:42:55',user:'运营B',tags:['新素材'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'Three-Body',lang:'英文',cost:4200,doroi:4.8,d0AdRoi:4.0,d0Iaa:1650,compliance:93,oldCompliance:90,created:'2026-05-06',businessType:'免费',media:'TikTok'},
+  {id:'mat_011',type:'视频',name:'1_linxi_YP_ZH_N032_260512_MF_AISC_NS.mp4',vnName:'Khánh Dư Niên',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'檀檀灰',time:'2026-05-12 16:31:47',user:'运营C',tags:['爆款'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'庆余年',lang:'中文',cost:1500,doroi:2.9,d0AdRoi:2.2,d0Iaa:580,compliance:82,oldCompliance:76,created:'2026-05-12',businessType:'免费',media:'Meta'},
+  {id:'mat_012',type:'视频',name:'2_linxi_HJ_EN_N032_260510_FF_AISC_NS.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1100,doroi:2.1,d0AdRoi:1.7,d0Iaa:390,compliance:76,oldCompliance:69,created:'2026-05-10',businessType:'付费',media:'TikTok'},
+  {id:'mat_013',type:'图片',name:'546_YUANHUA_EC_ZH_N890_261026_MF_AISC_NS_封面.jpg',vnName:'Hoa Phồn Hoa',w:1440,h:1800,size:'6.2MB',duration:'',source:'椿芽',time:'2026-10-26 10:20:00',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'免费',media:'Meta'},
+  {id:'mat_014',type:'图片',name:'547_YUANHUA_EC_ZH_N890_261026_FF_AISC_NS_横版.png',vnName:'Hoa Phồn Hoa',w:1080,h:1350,size:'4.8MB',duration:'',source:'椿芽',time:'2026-10-26 10:21:00',user:'运营B',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Blooming',lang:'英文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'付费',media:'Meta'},
+  {id:'mat_015',type:'图片',name:'548_LIHE_EC_TH_LM021_261026_MF_AISC_NS_封面.jpg',vnName:'Cuồng Phong',w:1440,h:1800,size:'5.6MB',duration:'',source:'繁星',time:'2026-10-26 10:22:00',user:'运营C',tags:['爆款'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'泰文',cost:0,doroi:0,d0AdRoi:0,d0Iaa:0,compliance:0,oldCompliance:0,created:'2026-10-26',businessType:'免费',media:'Meta'},
+  {id:'mat_016',type:'视频',name:'1_songyue_YP_ZH_N120_260512_MF_AISC_H5.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-12 13:38:53',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:860,doroi:1.9,d0AdRoi:1.4,d0Iaa:320,compliance:81,oldCompliance:74,created:'2026-05-12',businessType:'免费',media:'Meta'},
+  {id:'mat_017',type:'视频',name:'2_songyue_HJ_EN_N120_260511_FF_AISC_H5.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'椿芽',time:'2026-05-11 13:38:53',user:'运营B',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'Blooming',lang:'英文',cost:520,doroi:1.4,d0AdRoi:0.9,d0Iaa:210,compliance:69,oldCompliance:61,created:'2026-05-11',businessType:'付费',media:'TikTok'},
+  {id:'mat_018',type:'视频',name:'1_lihe_YP_ZH_N019_260509_FF_AISC_H5.mp4',vnName:'Cuồng Phong',w:1080,h:1920,size:'348MB',duration:'00:19:02',source:'繁星',time:'2026-05-09 15:26:10',user:'运营B',tags:['爆款'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'中文',cost:2100,doroi:3.8,d0AdRoi:3.1,d0Iaa:900,compliance:90,oldCompliance:86,created:'2026-05-09',businessType:'付费',media:'TikTok'},
+  {id:'mat_019',type:'视频',name:'1_amu_YP_ZH_N021_260511_MF_AISC_H5.mp4',vnName:'Mùa Dài Đằng Đẵng',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-11 11:04:22',user:'运营C',tags:['测试'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'漫长的季节',lang:'中文',cost:430,doroi:1.1,d0AdRoi:0.8,d0Iaa:160,compliance:62,oldCompliance:52,created:'2026-05-11',businessType:'免费',media:'TikTok'},
+  {id:'mat_020',type:'视频',name:'3_xiaoman_YP_ZH_N120_260514_MF_AISC_NS.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'340MB',duration:'00:18:02',source:'椿芽',time:'2026-05-14 09:20:00',user:'运营A',tags:['新素材'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:640,doroi:1.6,d0AdRoi:1.1,d0Iaa:250,compliance:70,oldCompliance:64,created:'2026-05-14',businessType:'免费',media:'Meta'},
+  {id:'mat_021',type:'视频',name:'2_yuanhua_EC_ZH_N120_260513_MF_AISC_NT.mp4',vnName:'Hoa Phồn Hoa',w:1080,h:1920,size:'345MB',duration:'00:17:30',source:'檀檀灰',time:'2026-05-13 09:20:00',user:'运营C',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:980,doroi:2.1,d0AdRoi:1.5,d0Iaa:380,compliance:77,oldCompliance:71,created:'2026-05-13',businessType:'免费',media:'Meta'},
+  {id:'mat_022',type:'视频',name:'3_yuanhua_HJ_ZH_N019_260516_MF_AISC_HR.mp4',vnName:'Cuồng Phong',w:1080,h:1920,size:'300MB',duration:'00:13:10',source:'繁星',time:'2026-05-16 14:10:00',user:'运营B',tags:['新素材'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'中文',cost:700,doroi:1.7,d0AdRoi:1.2,d0Iaa:260,compliance:72,oldCompliance:66,created:'2026-05-16',businessType:'免费',media:'Meta'},
+  {id:'mat_023',type:'视频',name:'3_lihe_EC_ZH_N025_260515_MF_AISC_FD.mp4',vnName:'Tam Thể',w:1080,h:1920,size:'330MB',duration:'00:16:40',source:'繁星',time:'2026-05-15 16:10:00',user:'运营C',tags:['测试'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'三体',lang:'中文',cost:1200,doroi:2.4,d0AdRoi:1.8,d0Iaa:480,compliance:79,oldCompliance:72,created:'2026-05-15',businessType:'免费',media:'Meta'},
+  {id:'mat_024',type:'视频',name:'素材_999.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'210MB',duration:'00:12:00',source:'椿芽',time:'2026-05-15 10:00:00',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:500,doroi:1.2,d0AdRoi:0.8,d0Iaa:150,compliance:60,oldCompliance:50,created:'2026-05-15',businessType:'免费',media:'Meta'},
+  {id:'mat_025',type:'视频',name:'2_linxi_HJ_EN_N032_260510_FF_AISC_XCX.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1050,doroi:2.0,d0AdRoi:1.6,d0Iaa:370,compliance:75,oldCompliance:68,created:'2026-05-10',businessType:'付费',media:'TikTok'},
+  {id:'mat_026',type:'视频',name:'4_amu_YP_ZH_N021_260518_MF_AISC_XCX.mp4',vnName:'Mùa Dài Đằng Đẵng',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-18 11:04:22',user:'运营C',tags:['测试'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'漫长的季节',lang:'中文',cost:610,doroi:1.4,d0AdRoi:0.9,d0Iaa:220,compliance:64,oldCompliance:53,created:'2026-05-18',businessType:'免费',media:'TikTok'}
 ];
+const MATERIAL_ENDS=['NS','H5','NT','HR','FD','XCX'];
+const MATERIAL_END_NAMES={NS:'NetShort',H5:'NetShort-H5',NT:'NetToon',HR:'HopReel',FD:'FavorDrama',XCX:'小程序'};
+const mockMaterialEndConfig=[{id:1,platform:'NT',materialEnd:'H5',name:'H5素材可投Nettoon',remark:'H5 端素材可用于 NetToon 投放'}];
+function parseMaterialName(name){
+  const base=String(name||'').replace(/\.[^.]+$/,'');
+  const parts=base.split('_');
+  if(parts.length<9)return null;
+  const seq=parts[0],editor=parts[1],method=parts[2],lang=parts[3],dramaId=parts[4],date=parts[5],mf=parts[6],ai=parts[7],end=parts[8];
+  if(!/^\d+$/.test(seq)||+seq<1||!editor||!['YP','HJ','EC','BQ'].includes(method)||!lang||!dramaId||!/^\d{6}$/.test(date)||!['MF','FF'].includes(mf)||!/^[A-Z]*AISC$/.test(ai)||!MATERIAL_ENDS.includes(end))return null;
+  return {seq:+seq,editor,method,lang,dramaId,date,mf,ai,end,customParams:parts.slice(9),materialId:editor+'_'+date.slice(0,4)+'_'+(+seq)};
+}
+function initMaterialEndRecognition(){
+  mockMaterialData.forEach(m=>{
+    const parsed=parseMaterialName(m.name);
+    if(!parsed)return;
+    m.materialId=parsed.materialId;m.end=parsed.end;
+    if(!(m.tags||[]).includes(parsed.end))m.tags=(m.tags||[]).concat(parsed.end);
+  });
+}
+function materialEndOf(m){return m.end||null}
+function materialFilterEnd(){
+  const custom=document.querySelector('#materialFilterType .btn-option.active');
+  if(custom&&custom.dataset.type==='custom'){
+    const b=document.querySelector('#materialEndBtns .btn-option.active');
+    if(b)return b.dataset.end;
+  }
+  return deliveryEnd();
+}
+function materialEndAllowed(dEnd,mEnd){
+  return dEnd===mEnd||mockMaterialEndConfig.some(c=>c.platform===dEnd&&c.materialEnd===mEnd);
+}
+function resolveDeliveryMaterial(m){
+  const dEnd=deliveryEnd(),mEnd=materialEndOf(m);
+  if(mEnd===dEnd)return {material:m,available:true,reason:''};
+  const ver=mockMaterialData.find(x=>x!==m&&m.materialId&&x.materialId===m.materialId&&x.end===dEnd);
+  if(ver)return {material:ver,available:true,reason:'端版本替换'};
+  if(materialEndAllowed(dEnd,mEnd))return {material:m,available:true,reason:'素材分端配置放行'};
+  return {material:null,available:false,reason:'无 '+dEnd+' 端版本且不在素材分端配置放行名单'};
+}
+initMaterialEndRecognition();
 initMaterialFilters();
 let previewVisible=false,previewTimer=null,previewData=[],materialPreviewDramas=[];
 
@@ -2412,6 +2495,7 @@ function materialQuotaTotal(){
 function materialQuotaFull(m){return materialQuotaUsed(m)>=materialQuotaTotal()}
 function materialMatchesMainFilter(m){
   if(!savedMaterialForms.includes(m.type==='图片'?'image':'video'))return false;
+  if(materialEndOf(m)!==materialFilterEnd())return false;
   const filterType=document.querySelector('#materialFilterType .btn-option.active').dataset.type;
   if(filterType!=='custom')return true;
   const biz=document.querySelector('#businessTypeBtns .btn-option.active').dataset.type;
@@ -2426,6 +2510,7 @@ function materialMatchesMainFilter(m){
 function materialMatchesRelaxedFilter(m,relaxed){
   if(document.querySelector('#materialFilterType .btn-option.active').dataset.type!=='custom')return false;
   if(!savedMaterialForms.includes(m.type==='图片'?'image':'video'))return false;
+  if(materialEndOf(m)!==materialFilterEnd())return false;
   const biz=document.querySelector('#businessTypeBtns .btn-option.active').dataset.type;
   if(biz!=='unlimit'&&(biz==='free'?m.businessType!=='免费':m.businessType!=='付费'))return false;
   const media=document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type;
@@ -2451,7 +2536,7 @@ function applyMainMaterialCount(rows){
 function topupRelaxCandidates(dramaName,cfg,usedNames){
   if(!cfg.relax)return [];
   const relaxed=buildRelaxedConditions(cfg.relaxPct),sortMetric=document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric;
-  return mockMaterialData.filter(m=>m.drama===dramaName&&!usedNames.has(m.name)&&!materialQuotaFull(m)&&materialMatchesRelaxedFilter(m,relaxed))
+  return mockMaterialData.filter(m=>m.drama===dramaName&&!usedNames.has(m.name)&&!materialQuotaFull(m)&&materialMatchesRelaxedFilter(m,relaxed)&&resolveDeliveryMaterial(m).available)
     .sort((a,b)=>topupMetricValue(b,sortMetric)-topupMetricValue(a,sortMetric)||String(b.created).localeCompare(String(a.created)));
 }
 function buildMaterialPreviewDramas(){
@@ -2459,8 +2544,9 @@ function buildMaterialPreviewDramas(){
   const rows=Array.from(dramaTargetingMap.keys()).map(key=>{
     const p=key.split('-'),name=p.slice(2,p.length-1).join('-')||key;
     const all=mockMaterialData.filter(m=>m.drama===name&&materialMatchesMainFilter(m));
-    const excluded=all.filter(materialQuotaFull),eligible=all.filter(m=>!materialQuotaFull(m));
-    return {key,playbookId:p[0]||'',playbookName:p[1]||'',name,lang:p[p.length-1]||'',all,excluded,eligible,topup:[]};
+    const excluded=all.filter(materialQuotaFull),rest=all.filter(m=>!materialQuotaFull(m));
+    const eligible=rest.filter(m=>resolveDeliveryMaterial(m).available),endBlocked=rest.filter(m=>!resolveDeliveryMaterial(m).available);
+    return {key,playbookId:p[0]||'',playbookName:p[1]||'',name,lang:p[p.length-1]||'',all,excluded,endBlocked,eligible,topup:[]};
   });
   applyMainMaterialCount(rows);
   rows.forEach(r=>{if(topup.relax){const usedNames=new Set(r.all.map(m=>m.name));r.topup=topupRelaxCandidates(r.name,topup,usedNames)}});
@@ -2471,8 +2557,8 @@ function renderMaterialList(content){
   if(materialMode==='specify'){renderSpecifyPreview(content);return}
   const rows=materialPreviewDramas;
   if(rows.length===0){content.innerHTML='<div class="material-preview-empty">请先在表单中选择短剧</div>';return}
-  const body=rows.map((r,i)=>`<tr><td><span class="drama-name-link" onclick="openMaterialDetail(${i})">${r.name}</span></td><td>${r.lang}</td><td>${r.playbookName}</td><td>${r.playbookId}</td><td>${r.eligible.length}</td><td>${r.topup.length}</td><td>${r.excluded.length}</td></tr>`).join('');
-  content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table material-drama-table"><colgroup><col style="width:25%"><col style="width:8%"><col style="width:25%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup><thead><tr><th>短剧名称</th><th>语种</th><th>剧本名称</th><th>剧本ID</th><th>可投放素材数</th><th>补齐素材数</th><th>不可投放素材数 <i class="tip-icon">?<span class="tip-box">累计投放次数已满的素材数</span></i></th></tr></thead><tbody>${body}</tbody></table></div><div class="material-preview-footer">共 ${rows.length} 条</div>`;
+  const body=rows.map((r,i)=>`<tr><td><span class="drama-name-link" onclick="openMaterialDetail(${i})">${r.name}</span></td><td>${r.lang}</td><td>${r.playbookName}</td><td>${r.playbookId}</td><td>${r.eligible.length}</td><td>${r.topup.length}</td><td>${r.excluded.length+r.endBlocked.length}</td></tr>`).join('');
+  content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table material-drama-table"><colgroup><col style="width:25%"><col style="width:8%"><col style="width:25%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup><thead><tr><th>短剧名称</th><th>语种</th><th>剧本名称</th><th>剧本ID</th><th>可投放素材数</th><th>补齐素材数</th><th>不可投放素材数 <i class="tip-icon">?<span class="tip-box">累计投放次数已满，或无对应投放端版本且不在素材分端配置放行名单内的素材数</span></i></th></tr></thead><tbody>${body}</tbody></table></div><div class="material-preview-footer">共 ${rows.length} 条</div>`;
 }
 function renderSpecifyPreview(content){const data=confirmedMaterials;if(data.length===0){content.innerHTML='<div class="material-preview-empty">未找到匹配的素材</div>';return}const displayData=data.length>10?data.slice(0,10):data;const rows=displayData.map(d=>`<tr><td style="color:var(--primary);text-decoration:underline;cursor:pointer">${d.name}</td><td>${d.bookId}</td><td>${d.bookName}</td><td>${d.drama}</td><td>${d.lang}</td><td>${d.businessType}</td><td>${d.media}</td><td>$${d.cost.toLocaleString()}</td><td>${d.doroi}</td><td>${d.d0AdRoi}%</td><td>$${d.d0Iaa.toLocaleString()}</td><td>${d.compliance}%</td><td>${d.oldCompliance}%</td><td>${d.created}</td></tr>`).join(''),note=data.length>10?`<div class="material-preview-footer">共 ${data.length} 条，仅展示前 10 条</div>`:`<div class="material-preview-footer">共 ${data.length} 条</div>`;content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table"><thead><tr><th>素材名称</th><th>剧本ID</th><th>剧本名称</th><th>短剧</th><th>语言</th><th>业务类型</th><th>媒体</th><th>消耗</th><th>DOROI</th><th>D0广告ROI</th><th>D0 IAA</th><th>综合达标率</th><th>老达标率</th><th>创建时间</th></tr></thead><tbody>${rows}</tbody></table></div>${note}`}
 function updateSpecifyPreview(){if(previewVisible){const content=document.getElementById('materialPreviewContent');renderSpecifyPreview(content)}}
@@ -2485,14 +2571,14 @@ function detailSortArrow(key){return materialDetailSort.key!==key?'↕':(materia
 function sortMaterialDetail(key){if(materialDetailSort.key===key)materialDetailSort.dir=materialDetailSort.dir==='asc'?'desc':'asc';else materialDetailSort={key,dir:key==='name'?'asc':'desc'};renderMaterialDetail()}
 function renderMaterialDetail(){
   const row=currentMaterialDetailRow;if(!row)return;
-  const rows=[...row.eligible.map(m=>({m,source:'filter',available:true})),...row.excluded.map(m=>({m,source:'filter',available:false})),...row.topup.map(m=>({m,source:'topup',available:true}))];
+  const rows=[...row.eligible.map(m=>({m,source:'filter',available:true})),...row.excluded.map(m=>({m,source:'filter',available:false,reason:'累计投放次数已满'})),...(row.endBlocked||[]).map(m=>({m,source:'filter',available:false,reason:resolveDeliveryMaterial(m).reason})),...row.topup.map(m=>({m,source:'topup',available:true}))];
   const get=DETAIL_SORT_GET[materialDetailSort.key]||DETAIL_SORT_GET.name;
   rows.sort((a,b)=>{const va=get(a.m),vb=get(b.m);const c=(typeof va==='string'||typeof vb==='string')?String(va||'').localeCompare(String(vb||'')):(Number(va)||0)-(Number(vb)||0);return materialDetailSort.dir==='asc'?c:-c});
   const th=(key,label)=>`<th class="detail-sort${materialDetailSort.key===key?' active':''}" onclick="sortMaterialDetail('${key}')">${label}<span class="arrow">${detailSortArrow(key)}</span></th>`;
-  const body=rows.length?rows.map(r=>`<tr><td><span class="adstruct-material-link">${r.m.name}</span></td><td><span class="src-tag ${r.source}">${r.source==='topup'?'补齐':'符合筛选'}</span></td><td>${r.available?'可投':'不可投'}</td><td>${fmtDetail(r.m.oldCompliance)}</td><td>${fmtDetail(r.m.d0Iaa)}</td><td>${fmtDetail(r.m.d0AdRoi)}</td><td>${fmtDetail(r.m.cost)}</td><td>${fmtDetail(r.m.d0PayUsers)}</td><td>${fmtDetail(r.m.doroi)}</td><td>${fmtDetail(r.m.compliance)}</td></tr>`).join(''):'<tr><td colspan="10" class="material-preview-empty">暂无素材</td></tr>';
+  const body=rows.length?rows.map(r=>{const res=r.available?resolveDeliveryMaterial(r.m):null;const deliveryName=res&&res.material?res.material.name:'—';return `<tr><td><span class="adstruct-material-link">${r.m.name}</span></td><td title="${deliveryName}">${deliveryName}</td><td>${r.m.end||'未识别'}</td><td><span class="src-tag ${r.source}">${r.source==='topup'?'补齐':'符合筛选'}</span></td><td title="${r.reason||res&&res.reason||''}">${r.available?'可投':'不可投'}</td><td>${fmtDetail(r.m.oldCompliance)}</td><td>${fmtDetail(r.m.d0Iaa)}</td><td>${fmtDetail(r.m.d0AdRoi)}</td><td>${fmtDetail(r.m.cost)}</td><td>${fmtDetail(r.m.d0PayUsers)}</td><td>${fmtDetail(r.m.doroi)}</td><td>${fmtDetail(r.m.compliance)}</td></tr>`}).join(''):'<tr><td colspan="12" class="material-preview-empty">暂无素材</td></tr>';
   document.getElementById('materialDetailHeader').innerHTML=`<div><span class="name">${row.name}</span><span class="meta">${row.lang}</span><span class="meta">${row.playbookName}</span><span class="meta">${row.playbookId}</span></div><span class="drawer-close" onclick="closeMaterialDetail()">&times;</span>`;
-  document.getElementById('materialDetailStats').innerHTML=`共匹配 <b>${row.eligible.length+row.excluded.length}</b> 条，已排除已投放 <b>${row.excluded.length}</b> 条，可投 <b>${row.eligible.length}</b> 条，补齐 <b>${row.topup.length}</b> 条`;
-  document.getElementById('materialDetailBody').innerHTML=`<div class="material-preview-table-wrap"><table class="material-detail-table"><thead><tr>${th('name','素材名称')}<th>素材来源</th><th>是否可投</th>${th('oldCompliance','老达标率')}${th('d0Iaa','D0 IAA')}${th('d0AdRoi','D0广告ROI')}${th('cost','消耗')}${th('d0PayUsers','D0充值用户数')}${th('doroi','DOROI')}${th('compliance','综合达标率')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  document.getElementById('materialDetailStats').innerHTML=`共匹配 <b>${row.eligible.length+row.excluded.length+(row.endBlocked||[]).length}</b> 条，已排除已投放 <b>${row.excluded.length}</b> 条，端不可投 <b>${(row.endBlocked||[]).length}</b> 条，可投 <b>${row.eligible.length}</b> 条，补齐 <b>${row.topup.length}</b> 条`;
+  document.getElementById('materialDetailBody').innerHTML=`<div class="material-preview-table-wrap"><table class="material-detail-table"><thead><tr>${th('name','素材名称')}<th>投放版本</th><th>素材端</th><th>素材来源</th><th>是否可投</th>${th('oldCompliance','老达标率')}${th('d0Iaa','D0 IAA')}${th('d0AdRoi','D0广告ROI')}${th('cost','消耗')}${th('d0PayUsers','D0充值用户数')}${th('doroi','DOROI')}${th('compliance','综合达标率')}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function closeMaterialPreview(){clearTimeout(previewTimer);previewVisible=false;closeMaterialDetail();document.getElementById('materialPreviewSection').classList.remove('show');document.getElementById('btnPreview').textContent='预览素材'}
 function resetMaterialPreview(){if(previewVisible)closeMaterialPreview();closeMaterialDetail();previewData=[];materialPreviewDramas=[];previewTimer=null;document.getElementById('materialPreviewContent').innerHTML='<div class="material-preview-empty">点击「预览素材」查看匹配结果</div>'}
@@ -2554,6 +2640,7 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
       filterType:document.querySelector('#materialFilterType .btn-option.active').dataset.type,
       businessType:document.querySelector('#businessTypeBtns .btn-option.active').dataset.type,
       media:document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type,
+      filterEnd:materialFilterEnd(),
       statRange:document.querySelector('#statRangeBtns .btn-option.active').dataset.day,
       sortMetric:document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric,
       materialCount:document.querySelector('#materialCountType .btn-option.active').dataset.type==='custom'?document.getElementById('materialCount').value:'unlimit',
