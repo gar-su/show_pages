@@ -916,14 +916,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       <div class="form-item" id="materialEndItem" style="display:none">
         <label><span class="required">*</span>素材数据源</label>
         <div class="form-control"><div class="btn-group" id="materialEndBtns">
-          <button type="button" class="btn-option active" data-end="NS">NS</button>
-          <button type="button" class="btn-option" data-end="H5">H5</button>
+          <button type="button" class="btn-option active" data-end="NS+H5">NS+H5</button>
           <button type="button" class="btn-option" data-end="NT">NT</button>
           <button type="button" class="btn-option" data-end="HR">HR</button>
           <button type="button" class="btn-option" data-end="FD">FD</button>
           <button type="button" class="btn-option" data-end="XCX">XCX</button>
         </div>
-        <span class="tip-text" style="display:block;line-height:18px">单选，默认跟随当前投放端；筛选条件作用在所选端素材自身的数据上，投放时按投放端取同素材code 的端版本</span></div>
+        <span class="tip-text" style="display:block;line-height:18px">单选，默认跟随当前投放端所属素材数据源（NS 与 H5 共用 NS+H5）；筛选条件作用在所选数据源素材自身的数据上，投放时按投放端取同素材code 的端版本</span></div>
       </div>
       <div class="form-item" id="materialCountItem" style="display:none">
         <label><span class="required">*</span>素材数量</label>
@@ -1512,7 +1511,7 @@ function deliveryEnd(){
   return {NetShort:'NS',NetToon:'NT',HopReel:'HR',FavorDrama:'FD','小程序':'XCX'}[obj]||'NS';
 }
 function syncMaterialEndFilter(){
-  const end=deliveryEnd();
+  const end=sourceOfEnd(deliveryEnd());
   if(materialEndSyncedEnd===end)return;
   const first=materialEndSyncedEnd===null;
   materialEndSyncedEnd=end;
@@ -2432,13 +2431,15 @@ function initMaterialEndRecognition(){
   });
 }
 function materialEndOf(m){return m.end||null}
+function sourceOfEnd(end){return (end==='NS'||end==='H5')?'NS+H5':end}
+function materialSourceOf(m){const end=materialEndOf(m);return end?sourceOfEnd(end):null}
 function materialFilterEnd(){
   const custom=document.querySelector('#materialFilterType .btn-option.active');
   if(custom&&custom.dataset.type==='custom'){
     const b=document.querySelector('#materialEndBtns .btn-option.active');
     if(b)return b.dataset.end;
   }
-  return deliveryEnd();
+  return sourceOfEnd(deliveryEnd());
 }
 function materialEndAllowed(dEnd,mEnd){
   return dEnd===mEnd||mockMaterialEndConfig.some(c=>c.platform===dEnd&&c.materialEnd===mEnd);
@@ -2495,7 +2496,7 @@ function materialQuotaTotal(){
 function materialQuotaFull(m){return materialQuotaUsed(m)>=materialQuotaTotal()}
 function materialMatchesMainFilter(m){
   if(!savedMaterialForms.includes(m.type==='图片'?'image':'video'))return false;
-  if(materialEndOf(m)!==materialFilterEnd())return false;
+  if(materialSourceOf(m)!==materialFilterEnd())return false;
   const filterType=document.querySelector('#materialFilterType .btn-option.active').dataset.type;
   if(filterType!=='custom')return true;
   const biz=document.querySelector('#businessTypeBtns .btn-option.active').dataset.type;
@@ -2510,7 +2511,7 @@ function materialMatchesMainFilter(m){
 function materialMatchesRelaxedFilter(m,relaxed){
   if(document.querySelector('#materialFilterType .btn-option.active').dataset.type!=='custom')return false;
   if(!savedMaterialForms.includes(m.type==='图片'?'image':'video'))return false;
-  if(materialEndOf(m)!==materialFilterEnd())return false;
+  if(materialSourceOf(m)!==materialFilterEnd())return false;
   const biz=document.querySelector('#businessTypeBtns .btn-option.active').dataset.type;
   if(biz!=='unlimit'&&(biz==='free'?m.businessType!=='免费':m.businessType!=='付费'))return false;
   const media=document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type;
