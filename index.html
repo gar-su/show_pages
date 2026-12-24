@@ -562,68 +562,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         </div></div>
       </div>
 
+      <div class="form-group-title">投放配置</div>
+
       <div class="form-item">
         <label><span class="required">*</span>投放账户</label>
         <div class="form-control"><div class="input-group"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select><a href="#" class="add-time-btn" style="text-decoration:none;line-height:32px" onclick="openAccountPackageDrawer();return false">+新增账户包</a></div></div>
       </div>
-
-      <!-- 选择短剧 -->
-      <div class="form-item">
-        <label><span class="required">*</span>选择短剧</label>
-        <div class="form-control"><div class="drama-search-section">
-          <div class="drama-tabs">
-            <label class="drama-tab active" id="tabDramaName"><input type="radio" name="dramaSearchMode" value="drama" checked onchange="switchDramaMode('drama')"><span>按短剧搜索</span></label>
-            <label class="drama-tab" id="tabPlaybook"><input type="radio" name="dramaSearchMode" value="playbook" onchange="switchDramaMode('playbook')"><span>按剧本搜索</span></label>
-          </div>
-          <div class="drama-search-panel">
-            <div class="form-item" id="dramaNamePanel"><label>短剧名称</label><textarea class="drama-textarea" rows="2" placeholder="请输入短剧名称，每行一个" id="dramaNameInput"></textarea></div>
-            <div class="form-item" id="playbookPanel" style="display:none"><label>剧本</label><textarea class="drama-textarea" rows="2" placeholder="输入剧本ID或剧本名，每行一个" id="playbookInput"></textarea></div>
-            <div class="form-item" id="dramaLangPanel" style="display:none"><label>语言</label><select class="drama-lang-select" id="dramaLangSelect"><option value="">请选择语言</option><option value="zh">中文</option><option value="en">英文</option><option value="th">泰文</option><option value="ms">马来文</option></select></div>
-            <button type="button" class="drama-search-btn" onclick="searchDramas()">搜索</button>
-          </div>
-          <div id="dramaSearchResult"><div class="drama-placeholder">请输入搜索条件进行搜索</div></div>
-          <div class="selected-dramas-area" id="selectedDramasArea" style="display:none">
-            <div class="selected-dramas-title" style="display:flex;align-items:center;margin-bottom:12px">
-              <span>已选短剧配置</span>
-              <a href="#" class="add-time-btn" onclick="openTargetingDrawer();return false" style="margin-left:12px;font-size:13px">一键分配定向包</a>
-              <a href="#" class="add-time-btn" onclick="openBatchScheduleModal();return false" style="margin-left:8px;font-size:13px">一键配置排期</a>
-              <a href="#" class="add-time-btn" onclick="clearAllTargeting();return false" style="margin-left:8px;font-size:13px;color:#ff4d4f">清空定向包</a>
-              <a href="#" class="add-time-btn" onclick="clearAllDramas();return false" style="margin-left:8px;font-size:13px;color:#ff4d4f">清空短剧</a>
-            </div>
-            <div style="color:#909399;font-size:13px;margin-bottom:8px">已选预上线短剧时，该短剧排期必填；已上线短剧留空=立即投放；时间按东八区填写</div>
-            <div id="selectedDramasList"></div>
-          </div>
-        </div></div>
-      </div>
-
-      <!-- 结束运行条件 -->
-      <div class="form-item">
-        <label><span class="required">*</span>结束运行条件</label>
-        <div class="form-control"><div class="condition-group" id="endConditionGroup">
-          <div class="condition-row">
-            <select class="condition-select" disabled><option>单账户单短剧在投总系列数</option></select>
-            <select class="condition-operator" disabled><option>>=</option></select>
-            <input type="number" class="condition-input" placeholder="请输入数值" min="0">
-          </div>
-          <div class="condition-row">
-            <select class="condition-select" disabled><option>账户数</option></select>
-            <select class="condition-operator" disabled><option>>=</option></select>
-            <input type="number" class="condition-input" placeholder="请输入数值" min="0">
-          </div>
-        </div></div>
-      </div>
-
-      <div class="form-item">
-        <label style="width:180px">单轮单短剧计划创建上限<i class="tip-icon">?<span class="tip-box">兜底上限：本轮单个短剧最多创建几个系列。不填=系列数仅由素材预算（单轮投放次数 × 累计投放次数）与素材池共同决定，不额外封顶；填 N=本轮该短剧最多建 N 个系列。</span></i></label>
-        <div class="form-control"><input type="number" class="input-text" id="campaignLimit" min="1" step="1" placeholder="不填=不限" style="width:130px"></div>
-      </div>
-
-      <div class="form-item">
-        <label style="width:180px"><span class="required">*</span>每轮账户数<i class="tip-icon">?<span class="tip-box">风控开关：本轮最多允许几个账户参与建系列，控制单轮起量规模，避免素材量大时一批账户同时瞬间起量。它不决定素材分给谁——素材去向由素材自身预算（单轮投放次数 × 累计投放次数）分散决定。清空=使用账户包全部账户。</span></i></label>
-        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="accountCount" min="1" step="1" value="5" placeholder="默认5" style="width:110px"><span class="tip-text" id="accountCountHint">请先选择账户包</span></div></div>
-      </div>
-
-      <div class="form-group-title">投放配置</div>
 
       <div class="form-item">
         <label><span class="required">*</span>投放对象</label>
@@ -828,6 +772,64 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         <div class="form-control"><select class="condition-select" id="taskAdvantageMaterial" style="min-width:320px">
           <option value="image_template" selected>图片模板(图片)</option>
         </select></div>
+      </div>
+
+      <div class="form-group-title">短剧配置</div>
+
+      <!-- 选择短剧 -->
+      <div class="form-item">
+        <label><span class="required">*</span>选择短剧</label>
+        <div class="form-control"><div class="drama-search-section">
+          <div class="drama-tabs">
+            <label class="drama-tab active" id="tabDramaName"><input type="radio" name="dramaSearchMode" value="drama" checked onchange="switchDramaMode('drama')"><span>按短剧搜索</span></label>
+            <label class="drama-tab" id="tabPlaybook"><input type="radio" name="dramaSearchMode" value="playbook" onchange="switchDramaMode('playbook')"><span>按剧本搜索</span></label>
+          </div>
+          <div class="drama-search-panel">
+            <div class="form-item" id="dramaNamePanel"><label>短剧名称</label><textarea class="drama-textarea" rows="2" placeholder="请输入短剧名称，每行一个" id="dramaNameInput"></textarea></div>
+            <div class="form-item" id="playbookPanel" style="display:none"><label>剧本</label><textarea class="drama-textarea" rows="2" placeholder="输入剧本ID或剧本名，每行一个" id="playbookInput"></textarea></div>
+            <div class="form-item" id="dramaLangPanel" style="display:none"><label>语言</label><select class="drama-lang-select" id="dramaLangSelect"><option value="">请选择语言</option><option value="zh">中文</option><option value="en">英文</option><option value="th">泰文</option><option value="ms">马来文</option></select></div>
+            <button type="button" class="drama-search-btn" onclick="searchDramas()">搜索</button>
+          </div>
+          <div id="dramaSearchResult"><div class="drama-placeholder">请输入搜索条件进行搜索</div></div>
+          <div class="selected-dramas-area" id="selectedDramasArea" style="display:none">
+            <div class="selected-dramas-title" style="display:flex;align-items:center;margin-bottom:12px">
+              <span>已选短剧配置</span>
+              <a href="#" class="add-time-btn" onclick="openTargetingDrawer();return false" style="margin-left:12px;font-size:13px">一键分配定向包</a>
+              <a href="#" class="add-time-btn" onclick="openBatchScheduleModal();return false" style="margin-left:8px;font-size:13px">一键配置排期</a>
+              <a href="#" class="add-time-btn" onclick="clearAllTargeting();return false" style="margin-left:8px;font-size:13px;color:#ff4d4f">清空定向包</a>
+              <a href="#" class="add-time-btn" onclick="clearAllDramas();return false" style="margin-left:8px;font-size:13px;color:#ff4d4f">清空短剧</a>
+            </div>
+            <div style="color:#909399;font-size:13px;margin-bottom:8px">已选预上线短剧时，该短剧排期必填；已上线短剧留空=立即投放；时间按东八区填写</div>
+            <div id="selectedDramasList"></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 结束运行条件 -->
+      <div class="form-item">
+        <label><span class="required">*</span>结束运行条件</label>
+        <div class="form-control"><div class="condition-group" id="endConditionGroup">
+          <div class="condition-row">
+            <select class="condition-select" disabled><option>单账户单短剧在投总系列数</option></select>
+            <select class="condition-operator" disabled><option>>=</option></select>
+            <input type="number" class="condition-input" placeholder="请输入数值" min="0">
+          </div>
+          <div class="condition-row">
+            <select class="condition-select" disabled><option>账户数</option></select>
+            <select class="condition-operator" disabled><option>>=</option></select>
+            <input type="number" class="condition-input" placeholder="请输入数值" min="0">
+          </div>
+        </div></div>
+      </div>
+
+      <div class="form-item">
+        <label style="width:180px">单轮单短剧计划创建上限<i class="tip-icon">?<span class="tip-box">兜底上限：本轮单个短剧最多创建几个系列。不填=系列数仅由素材预算（单轮投放次数 × 累计投放次数）与素材池共同决定，不额外封顶；填 N=本轮该短剧最多建 N 个系列。</span></i></label>
+        <div class="form-control"><input type="number" class="input-text" id="campaignLimit" min="1" step="1" placeholder="不填=不限" style="width:130px"></div>
+      </div>
+
+      <div class="form-item">
+        <label style="width:180px"><span class="required">*</span>每轮账户数<i class="tip-icon">?<span class="tip-box">风控开关：本轮最多允许几个账户参与建系列，控制单轮起量规模，避免素材量大时一批账户同时瞬间起量。它不决定素材分给谁——素材去向由素材自身预算（单轮投放次数 × 累计投放次数）分散决定。清空=使用账户包全部账户。</span></i></label>
+        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="accountCount" min="1" step="1" value="5" placeholder="默认5" style="width:110px"><span class="tip-text" id="accountCountHint">请先选择账户包</span></div></div>
       </div>
 
       <div class="form-group-title">素材配置</div>
