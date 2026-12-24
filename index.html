@@ -562,6 +562,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
         </div></div>
       </div>
 
+      <div class="form-item">
+        <label><span class="required">*</span>投放账户</label>
+        <div class="form-control"><div class="input-group"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select><a href="#" class="add-time-btn" style="text-decoration:none;line-height:32px" onclick="openAccountPackageDrawer();return false">+新增账户包</a></div></div>
+      </div>
+
       <!-- 选择短剧 -->
       <div class="form-item">
         <label><span class="required">*</span>选择短剧</label>
@@ -621,18 +626,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       <div class="form-group-title">投放配置</div>
 
       <div class="form-item">
-        <label><span class="required">*</span>投放账户</label>
-        <div class="form-control"><div class="input-group"><select class="condition-select" id="accountPackage" style="min-width:280px"><option value="">请选择账户包</option></select><a href="#" class="add-time-btn" style="text-decoration:none;line-height:32px" onclick="openAccountPackageDrawer();return false">+新增账户包</a></div></div>
-      </div>
-
-      <div class="form-item">
         <label><span class="required">*</span>投放对象</label>
         <div class="form-control"><div class="btn-group" id="taskDeliveryObject">
           <button type="button" class="btn-option active" data-object="NetShort">NetShort</button>
           <button type="button" class="btn-option" data-object="NetToon">NetToon</button>
           <button type="button" class="btn-option" data-object="HopReel">HopReel</button>
           <button type="button" class="btn-option" data-object="FavorDrama">FavorDrama</button>
-          <button type="button" class="btn-option" data-object="小程序">小程序</button>
+          <button type="button" class="btn-option" data-object="H5">H5</button>
         </div></div>
       </div>
       <div class="form-item">
@@ -920,8 +920,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
           <button type="button" class="btn-option" data-end="NT">NT</button>
           <button type="button" class="btn-option" data-end="HR">HR</button>
           <button type="button" class="btn-option" data-end="FD">FD</button>
-          <button type="button" class="btn-option" data-end="XCX">XCX</button>
-        </div>
+                  </div>
         <span class="tip-text" style="display:block;line-height:18px">单选，默认跟随当前投放端所属素材数据源（NS 与 H5 共用 NS+H5）；筛选条件作用在所选数据源素材自身的数据上，投放时按投放端取同素材code 的端版本</span></div>
       </div>
       <div class="form-item" id="materialCountItem" style="display:none">
@@ -1087,7 +1086,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
           <button type="button" class="btn-option" data-object="NetToon">NetToon</button>
           <button type="button" class="btn-option" data-object="HopReel">HopReel</button>
           <button type="button" class="btn-option" data-object="FavorDrama">FavorDrama</button>
-          <button type="button" class="btn-option" data-object="小程序">小程序</button>
+          <button type="button" class="btn-option" data-object="H5">H5</button>
         </div></div>
       </div>
       <div class="form-item">
@@ -1424,7 +1423,7 @@ const mockAccountPackages = [
   {id:360,object:'NetShort',name:'复制-ja_JP_JP-NetShort-1账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH006',strategy:'H5',template:'回传模板_JP',pixel:'像素_JP006',accounts:['999948985558804'],created:'2026-06-10',updated:'2026-06-23'},
   {id:361,object:'NetShort',name:'账户包F-测试专用-NetShort-2账户',bizType:'收费',channel:'测试渠道',channelNo:'CH007',strategy:'直投',template:'回传模板_TEST',pixel:'像素_TEST',accounts:['998612658582875','999832261935300'],created:'2026-06-12',updated:'2026-06-24'},
   {id:362,object:'FavorDrama',name:'账户包G-南美投放-FavorDrama-3账户',bizType:'付费',channel:'Meta渠道',channelNo:'CH008',strategy:'直投',template:'回传模板_007',pixel:'像素_G007',accounts:['997512479903737','997246898942846','994312602786428'],created:'2026-06-15',updated:'2026-06-24'},
-  {id:363,object:'小程序',name:'账户包H-东南亚投放-小程序-2账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH009',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',accounts:['997371009081920','997512479903737'],created:'2026-06-18',updated:'2026-06-24'},
+  {id:363,object:'H5',name:'账户包H-东南亚投放-H5-2账户',bizType:'免费',channel:'通用默认渠道',channelNo:'CH009',strategy:'W2A',template:'回传模板_005',pixel:'像素_E005',accounts:['997371009081920','997512479903737'],created:'2026-06-18',updated:'2026-06-24'},
 ];
 const mockTargetingPackages = [
   {id:'tp1',name:'兴趣标签定向',gender:'不限',ageGroups:['18-24','25-34'],locations:'美国, 加拿大, 英国'},
@@ -1474,16 +1473,22 @@ function reloadTaskH5Link(){
 function syncTaskDeliveryFields(){
   const obj=taskBtnVal('#taskDeliveryObject','object');
   document.querySelectorAll('#taskDeliveryObject .btn-option').forEach(b=>b.disabled=true);
-  document.getElementById('taskMmpItem').style.display=obj==='NetShort'?'none':'flex';
+  document.getElementById('taskMmpItem').style.display=(obj==='NetShort'||obj==='H5')?'none':'flex';
   const onlyAf=obj==='NetToon'||obj==='FavorDrama';
   const adjustBtn=document.querySelector('#taskMmp .btn-option[data-mmp="Adjust"]');
   adjustBtn.disabled=onlyAf;
   if(onlyAf&&adjustBtn.classList.contains('active'))setActiveBtn('#taskMmp',document.querySelector('#taskMmp .btn-option[data-mmp="AF"]'));
   const directBtn=document.querySelector('#taskStrategy .btn-option[data-strategy="直投"]');
+  const w2aBtn=document.querySelector('#taskStrategy .btn-option[data-strategy="W2A"]');
   const h5Btn=document.querySelector('#taskStrategy .btn-option[data-strategy="H5"]');
+  const isH5Obj=obj==='H5';
   directBtn.disabled=obj!=='NetShort';
-  h5Btn.style.display=obj==='NetShort'?'':'none';
-  if(obj!=='NetShort'&&taskBtnVal('#taskStrategy','strategy')==='直投')setActiveBtn('#taskStrategy',document.querySelector('#taskStrategy .btn-option[data-strategy="W2A"]'));
+  directBtn.style.display=isH5Obj?'none':'';
+  w2aBtn.style.display=isH5Obj?'none':'';
+  h5Btn.style.display=isH5Obj?'':'none';
+  const curStrategy=taskBtnVal('#taskStrategy','strategy');
+  if(isH5Obj)setActiveBtn('#taskStrategy',h5Btn);
+  else if((obj!=='NetShort'&&curStrategy==='直投')||curStrategy==='H5')setActiveBtn('#taskStrategy',w2aBtn);
   const strategy=taskBtnVal('#taskStrategy','strategy');
   const appBtn=document.querySelector('#taskAdObjective .btn-option[data-value="app_promotion"]');
   appBtn.disabled=obj!=='NetShort';
@@ -1506,9 +1511,7 @@ function syncTaskDeliveryFields(){
 }
 function deliveryEnd(){
   const obj=taskBtnVal('#taskDeliveryObject','object')||'NetShort';
-  const strategy=taskBtnVal('#taskStrategy','strategy');
-  if(obj==='NetShort'&&strategy==='H5')return 'H5';
-  return {NetShort:'NS',NetToon:'NT',HopReel:'HR',FavorDrama:'FD','小程序':'XCX'}[obj]||'NS';
+  return {NetShort:'NS',H5:'H5',NetToon:'NT',HopReel:'HR',FavorDrama:'FD'}[obj]||'NS';
 }
 function syncMaterialEndFilter(){
   const end=sourceOfEnd(deliveryEnd());
@@ -2408,11 +2411,11 @@ const mockMaterialData=[
   {id:'mat_022',type:'视频',name:'3_yuanhua_HJ_ZH_N019_260516_MF_AISC_HR.mp4',vnName:'Cuồng Phong',w:1080,h:1920,size:'300MB',duration:'00:13:10',source:'繁星',time:'2026-05-16 14:10:00',user:'运营B',tags:['新素材'],script:'狂飙',folder:'短剧库/狂飙',bookId:'L0002',bookName:'狂飙',drama:'狂飙',lang:'中文',cost:700,doroi:1.7,d0AdRoi:1.2,d0Iaa:260,compliance:72,oldCompliance:66,created:'2026-05-16',businessType:'免费',media:'Meta'},
   {id:'mat_023',type:'视频',name:'3_lihe_EC_ZH_N025_260515_MF_AISC_FD.mp4',vnName:'Tam Thể',w:1080,h:1920,size:'330MB',duration:'00:16:40',source:'繁星',time:'2026-05-15 16:10:00',user:'运营C',tags:['测试'],script:'三体',folder:'短剧库/三体',bookId:'L0004',bookName:'三体',drama:'三体',lang:'中文',cost:1200,doroi:2.4,d0AdRoi:1.8,d0Iaa:480,compliance:79,oldCompliance:72,created:'2026-05-15',businessType:'免费',media:'Meta'},
   {id:'mat_024',type:'视频',name:'素材_999.mp4',vnName:'Hoa Phồn Hoa',w:720,h:1280,size:'210MB',duration:'00:12:00',source:'椿芽',time:'2026-05-15 10:00:00',user:'运营A',tags:['爆款'],script:'繁花',folder:'短剧库/繁花',bookId:'L0001',bookName:'繁花',drama:'繁花',lang:'中文',cost:500,doroi:1.2,d0AdRoi:0.8,d0Iaa:150,compliance:60,oldCompliance:50,created:'2026-05-15',businessType:'免费',media:'Meta'},
-  {id:'mat_025',type:'视频',name:'2_linxi_HJ_EN_N032_260510_FF_AISC_XCX.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1050,doroi:2.0,d0AdRoi:1.6,d0Iaa:370,compliance:75,oldCompliance:68,created:'2026-05-10',businessType:'付费',media:'TikTok'},
-  {id:'mat_026',type:'视频',name:'4_amu_YP_ZH_N021_260518_MF_AISC_XCX.mp4',vnName:'Mùa Dài Đằng Đẵng',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-18 11:04:22',user:'运营C',tags:['测试'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'漫长的季节',lang:'中文',cost:610,doroi:1.4,d0AdRoi:0.9,d0Iaa:220,compliance:64,oldCompliance:53,created:'2026-05-18',businessType:'免费',media:'TikTok'}
+  {id:'mat_025',type:'视频',name:'2_linxi_HJ_EN_N032_260510_FF_AISC_H5.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1050,doroi:2.0,d0AdRoi:1.6,d0Iaa:370,compliance:75,oldCompliance:68,created:'2026-05-10',businessType:'付费',media:'TikTok'},
+  {id:'mat_026',type:'视频',name:'4_amu_YP_ZH_N021_260518_MF_AISC_H5.mp4',vnName:'Mùa Dài Đằng Đẵng',w:1080,h:1920,size:'350MB',duration:'00:19:08',source:'椿芽',time:'2026-05-18 11:04:22',user:'运营C',tags:['测试'],script:'漫长的季节',folder:'短剧库/漫长的季节',bookId:'L0003',bookName:'漫长的季节',drama:'漫长的季节',lang:'中文',cost:610,doroi:1.4,d0AdRoi:0.9,d0Iaa:220,compliance:64,oldCompliance:53,created:'2026-05-18',businessType:'免费',media:'TikTok'}
 ];
-const MATERIAL_ENDS=['NS','H5','NT','HR','FD','XCX'];
-const MATERIAL_END_NAMES={NS:'NetShort',H5:'NetShort-H5',NT:'NetToon',HR:'HopReel',FD:'FavorDrama',XCX:'小程序'};
+const MATERIAL_ENDS=['NS','H5','NT','HR','FD'];
+const MATERIAL_END_NAMES={NS:'NetShort',H5:'NetShort-H5',NT:'NetToon',HR:'HopReel',FD:'FavorDrama'};
 const mockMaterialEndConfig=[{id:1,platform:'NT',materialEnd:'H5',name:'H5素材可投Nettoon',remark:'H5 端素材可用于 NetToon 投放'}];
 function parseMaterialName(name){
   const base=String(name||'').replace(/\.[^.]+$/,'');
